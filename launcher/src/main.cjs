@@ -2967,6 +2967,10 @@ netGuard.guardProcess(process, { log: launcherLog, showErrorBox: (title, body) =
 if (!smokeDir && !app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => showWindow());
+  // A renderer or helper process that dies, and the reason, in launcher.log (a crash leaves a trace).
+  app.on('render-process-gone', (_e, contents, details) => launcherLog(`render process gone (${contents.getURL()}): ${details.reason} ${details.exitCode}`));
+  app.on('child-process-gone', (_e, details) => launcherLog(`child process gone (${details.type} ${details.name || ''}): ${details.reason} ${details.exitCode}`));
+  app.on('will-quit', () => launcherLog('quit'));
   app.whenReady().then(main).catch(error => { dialog.showErrorBox('The launcher could not start', error.message); app.quit(); });
   app.on('window-all-closed', () => app.quit());
 }
