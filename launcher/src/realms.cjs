@@ -384,6 +384,10 @@ async function takeHandEdits(root, key) {
   const target = path.join(dir, 'configs');
   if (!fs.existsSync(target)) return { taken: [], refused: [], back: [], first: false };
   const ref = await readJson(path.join(dir, CONFIGS_REF));
+  // The record is dropped before the folder is made again, and written back only once it is whole: a start stopped
+  // half-way (an error, a locked file, a power cut) leaves no record, and the next one takes nothing rather than read
+  // CoA's fresh values as the player's (they would have dropped the realm's own values: bots, difficulty...).
+  await fsp.rm(path.join(dir, CONFIGS_REF), { force: true });
   if (!ref?.files) {
     const kept = path.join(dir, 'configs-before-0.6.3');
     if (!fs.existsSync(kept)) await fsp.cp(target, kept, { recursive: true });
@@ -404,6 +408,8 @@ async function takeHandEdits(root, key) {
       if (!CONF_KEY.test(k)) continue;
       if (asleep && fileId === 'playerbots.conf' && k === 'AiPlayerbot.BotActiveAlone') continue;
       if (launcherKeys.has(k)) { refused.push(`${fileId} ${k}`); continue; }
+      // Changed in the realm's Settings page since the last start: the page is the newer choice, it wins.
+      if (ref.own && (own[fileId]?.[k] ?? null) !== (ref.own[fileId]?.[k] ?? null)) { refused.push(`${fileId} ${k} (changed in Settings since)`); continue; }
       // Put back by hand to CoA's value: it follows CoA again (not pinned, so it gets the next defaults).
       if ((await sourceOf(fileId))[k] === v) { if (own[fileId]?.[k] !== undefined) { delete own[fileId][k]; back.push(`${fileId} ${k}`); } continue; }
       if (own[fileId]?.[k] === v) continue;
@@ -417,7 +423,7 @@ async function takeHandEdits(root, key) {
     const at = new Date().toISOString();
     await fsp.appendFile(path.join(root, 'logs', 'launcher-realms.log'), [
       ...taken.map(line => `${at} ${key}: changed by hand in Royaumes\\${key}\\configs, kept as this realm's own value: ${line}\n`),
-      ...refused.map(line => `${at} ${key}: changed by hand but set by the launcher for this realm (mode, databases, logs), written again: ${line}\n`),
+      ...refused.map(line => `${at} ${key}: changed by hand but not taken (set by the launcher for this realm, or changed in its Settings since), written again: ${line}\n`),
       ...back.map(line => `${at} ${key}: put back by hand to the value of CoA, follows CoA again: ${line}\n`),
     ].join('')).catch(() => {});
   }
@@ -475,7 +481,9 @@ async function writeConfigs(root, key, saved) {
   const own = await ownSettings(root, key);
   const launcher = {};
   for (const [fileId, keys] of edits) { const mine = Object.keys(keys).filter(k => own[fileId]?.[k] === undefined); if (mine.length) launcher[fileId] = mine; }
-  await fsp.writeFile(path.join(dir, CONFIGS_REF), JSON.stringify({ at: new Date().toISOString(), files: await confsOf(target), launcher }));
+  const temp = path.join(dir, `${CONFIGS_REF}.tmp-${process.pid}`);
+  await fsp.writeFile(temp, JSON.stringify({ at: new Date().toISOString(), files: await confsOf(target), launcher, own }));
+  await fsp.rename(temp, path.join(dir, CONFIGS_REF));
   return hand;
 }
 

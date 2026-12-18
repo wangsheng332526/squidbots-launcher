@@ -809,3 +809,39 @@ test('a key of a module file the settings page does not know (EtherealBazaar.*) 
   await realms.writeConfigs(root, 'living', saved);
   assert.strictEqual(value(bazaar, 'EtherealBazaar.RotationMinHours'), '4');
 });
+
+test('a start stopped half-way (error after the copy of CoA) leaves the realm\'s own values intact at the next start', async () => {
+  const root = repack();
+  const dir = realmFolder(root, 'wildcard');
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, 'realm.json'), 'utf8'));
+  fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ 'playerbots.conf': { 'AiPlayerbot.MinRandomBots': '20', 'AiPlayerbot.MaxRandomBots': '20' } }));
+  await realms.writeConfigs(root, 'wildcard', saved);
+  const before = fs.readFileSync(path.join(dir, 'settings.json'), 'utf8');
+  // The copy of CoA made, then an error (CharacterDatabaseInfo unreadable): the folder holds CoA's values only.
+  const ws = path.join(root, 'CoA-Bots', 'Core', 'configs', 'worldserver.conf');
+  const good = fs.readFileSync(ws, 'utf8');
+  fs.writeFileSync(ws, good.replace(/^CharacterDatabaseInfo.*$/m, ''));
+  await assert.rejects(realms.writeConfigs(root, 'wildcard', saved), /CharacterDatabaseInfo/);
+  assert.strictEqual(value(path.join(dir, 'configs', 'modules', 'playerbots.conf'), 'AiPlayerbot.MaxRandomBots'), '500');
+  fs.writeFileSync(ws, good);
+  const next = await realms.writeConfigs(root, 'wildcard', saved);
+  assert.deepStrictEqual([next.taken, next.back], [[], []]);
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'), before);
+  assert.strictEqual(value(path.join(dir, 'configs', 'modules', 'playerbots.conf'), 'AiPlayerbot.MaxRandomBots'), '20');
+});
+
+test('a value changed in the realm\'s Settings after an edit by hand of the same key: the page wins', async () => {
+  const root = repack();
+  const dir = realmFolder(root, 'wildcard');
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, 'realm.json'), 'utf8'));
+  fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ 'playerbots.conf': { 'AiPlayerbot.MaxRandomBots': '20' } }));
+  await realms.writeConfigs(root, 'wildcard', saved);
+  const bots = path.join(dir, 'configs', 'modules', 'playerbots.conf');
+  fs.writeFileSync(bots, fs.readFileSync(bots, 'utf8').replace('AiPlayerbot.MaxRandomBots = 20', 'AiPlayerbot.MaxRandomBots = 40'));
+  // Then the page (settings.json) sets 60, the realm still stopped.
+  fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ 'playerbots.conf': { 'AiPlayerbot.MaxRandomBots': '60' } }));
+  const done = await realms.writeConfigs(root, 'wildcard', saved);
+  assert.deepStrictEqual(done.taken, []);
+  assert.strictEqual(value(bots, 'AiPlayerbot.MaxRandomBots'), '60');
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'))['playerbots.conf']['AiPlayerbot.MaxRandomBots'], '60');
+});
