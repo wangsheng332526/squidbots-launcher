@@ -354,10 +354,76 @@ function refreshBotConfigs(root) {
   return new Promise(resolve => execFile(python, ['-B', '-X', 'utf8', '-c', REFRESH, script], { cwd: path.join(root, 'CoA-Bots'), windowsHide: true, timeout: 120000 }, error => resolve(!error)));
 }
 
+// ---- What the player changed by hand in Royaumes\<key>\configs (0.6.3, user 18/12: « leurs fichiers assez facilement »).
+// The folder is made again before every start; what the launcher wrote there is kept beside it (CONFIGS_REF). A key whose
+// value differs from that record was changed by hand: it becomes one of the realm's own values (settings.json), so it
+// stays at every start and shows in the realm's Settings when the page knows it. A key the launcher sets itself (the
+// mode's, the databases, LogsDir...) is not taken: the player is told in logs\launcher-realms.log. A key removed or a line
+// commented out by hand is not taken either (it follows CoA again). Without a record (the first start after the update
+// to 0.6.3), nothing is taken: the folder is kept as it was in configs-before-0.6.3, nothing is lost, nothing invented.
+const CONFIGS_REF = '.configs-written.json';
+const CONF_LINE = /^[ \t]*([A-Za-z][A-Za-z0-9_.-]*)[ \t]*=[ \t]*(.*?)[ \t]*$/;
+function confPairs(text) {
+  const out = {};
+  for (const line of String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/)) { const m = CONF_LINE.exec(line); if (m) out[m[1]] = m[2]; }
+  return out;
+}
+// worldserver.conf and modules\*.conf of a realm's configs folder, by file id (as the settings page names them).
+async function confsOf(target) {
+  const out = {};
+  const ws = await fsp.readFile(path.join(target, 'worldserver.conf'), 'utf8').catch(() => null);
+  if (ws !== null) out['worldserver.conf'] = confPairs(ws);
+  for (const name of await fsp.readdir(path.join(target, 'modules')).catch(() => [])) {
+    if (!/\.conf$/i.test(name) || !FILE_ID.test(name)) continue;
+    out[name] = confPairs(await fsp.readFile(path.join(target, 'modules', name), 'utf8').catch(() => ''));
+  }
+  return out;
+}
+async function takeHandEdits(root, key) {
+  const dir = dirOf(root, key);
+  const target = path.join(dir, 'configs');
+  if (!fs.existsSync(target)) return { taken: [], refused: [], first: false };
+  const ref = await readJson(path.join(dir, CONFIGS_REF));
+  if (!ref?.files) {
+    const kept = path.join(dir, 'configs-before-0.6.3');
+    if (!fs.existsSync(kept)) await fsp.cp(target, kept, { recursive: true });
+    return { taken: [], refused: [], first: true };
+  }
+  const now = await confsOf(target);
+  const own = await ownSettings(root, key);
+  // The eco mode writes its own value in the running realm's playerbots.conf: not the player's.
+  const asleep = await eco.activeRecord(root, key).catch(() => null);
+  const taken = [], refused = [];
+  for (const [fileId, pairs] of Object.entries(now)) {
+    const before = ref.files[fileId] || null;
+    const launcherKeys = new Set(ref.launcher?.[fileId] || []);
+    for (const [k, v] of Object.entries(pairs)) {
+      if (before && before[k] === v) continue;
+      if (!CONF_KEY.test(k)) continue;
+      if (asleep && fileId === 'playerbots.conf' && k === 'AiPlayerbot.BotActiveAlone') continue;
+      if (launcherKeys.has(k)) { refused.push(`${fileId} ${k}`); continue; }
+      if (own[fileId]?.[k] === v) continue;
+      own[fileId] = { ...own[fileId], [k]: v };
+      taken.push(`${fileId} ${k} = ${v}`);
+    }
+  }
+  if (taken.length) await writeOwn(root, key, own);
+  if (taken.length || refused.length) {
+    await fsp.mkdir(path.join(root, 'logs'), { recursive: true }).catch(() => {});
+    const at = new Date().toISOString();
+    await fsp.appendFile(path.join(root, 'logs', 'launcher-realms.log'), [
+      ...taken.map(line => `${at} ${key}: changed by hand in Royaumes\\${key}\\configs, kept as this realm's own value: ${line}\n`),
+      ...refused.map(line => `${at} ${key}: changed by hand but set by the launcher for this realm (mode, databases, logs), written again: ${line}\n`),
+    ].join('')).catch(() => {});
+  }
+  return { taken, refused, first: false };
+}
+
 // configs\ of the realm = layer 1 (copy), then 2 (its own values), then 3 (imposed), written before every start.
 async function writeConfigs(root, key, saved) {
   const dir = dirOf(root, key);
   const target = path.join(dir, 'configs');
+  const hand = await takeHandEdits(root, key);
   await fsp.rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   await fsp.cp(BOTS_CONFIGS(root), target, { recursive: true });
   const edits = new Map();
@@ -400,6 +466,12 @@ async function writeConfigs(root, key, saved) {
     for (const [k, v] of Object.entries(keys)) if (CONF_KEY.test(k)) text = setKey(text, k, v);
     await fsp.writeFile(file, text);
   }
+  // What was written, and which keys the launcher sets itself (not the realm's own values): the next start compares.
+  const own = await ownSettings(root, key);
+  const launcher = {};
+  for (const [fileId, keys] of edits) { const mine = Object.keys(keys).filter(k => own[fileId]?.[k] === undefined); if (mine.length) launcher[fileId] = mine; }
+  await fsp.writeFile(path.join(dir, CONFIGS_REF), JSON.stringify({ at: new Date().toISOString(), files: await confsOf(target), launcher }));
+  return hand;
 }
 
 // ---------------------------------------------------------------- settings page
@@ -1426,4 +1498,4 @@ async function restoreCoaState(root, backupName) {
 const PURPOSE_MS = 5 * 60 * 1000;
 function endedOnPurpose(now, ...times) { return times.some(at => at && now - at < PURPOSE_MS); }
 
-module.exports = { restoreCoaState, endedOnPurpose, followed, RESETTABLE, coaPreview, resetCoa, COA_BOT_STATE, sellerOf, sameRealmName, worldPreview, backupRealm, resetWorld, realmBackups, restoreRealm, auctionPurgeSql, changedCount, imposedNow, lastWorldExit, endKind, logTail, realmEnd, stoppedOnPurpose, setPinner, livingOwn, clearOffline, setRealmName, ahbotSettingsOf, setAhbotSettingsOf, onlineRunning, shippedTables, syncShippedTables, MODES, queueMarked, memoryFor, neededMb, botsOnline, setDisabled, versionReady, modulesOf, setModule, coaAutostart, setCoaAutostart, skipCoaAtStart, anotherStarting, worldsRunning, realmPids, halted, stopTiming: timing, refreshBotConfigs, status, create, start, stop, stopAll, stopServer, startMarked, setOptions, settingsOf, saveSettings, purgeBots, writeConfigs, setKey };
+module.exports = { takeHandEdits, confPairs, CONFIGS_REF, restoreCoaState, endedOnPurpose, followed, RESETTABLE, coaPreview, resetCoa, COA_BOT_STATE, sellerOf, sameRealmName, worldPreview, backupRealm, resetWorld, realmBackups, restoreRealm, auctionPurgeSql, changedCount, imposedNow, lastWorldExit, endKind, logTail, realmEnd, stoppedOnPurpose, setPinner, livingOwn, clearOffline, setRealmName, ahbotSettingsOf, setAhbotSettingsOf, onlineRunning, shippedTables, syncShippedTables, MODES, queueMarked, memoryFor, neededMb, botsOnline, setDisabled, versionReady, modulesOf, setModule, coaAutostart, setCoaAutostart, skipCoaAtStart, anotherStarting, worldsRunning, realmPids, halted, stopTiming: timing, refreshBotConfigs, status, create, start, stop, stopAll, stopServer, startMarked, setOptions, settingsOf, saveSettings, purgeBots, writeConfigs, setKey };

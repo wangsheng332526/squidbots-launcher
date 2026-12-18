@@ -740,3 +740,49 @@ test('a world that ends by itself is followed as running while it saves, so its 
   const seen = ['stopped', 'starting', 'running', 'starting', 'stopped', 'starting', 'running', 'stopping', 'stopped'].map(now => (state = realms.followed(state, now)));
   assert.deepEqual(seen, ['stopped', 'starting', 'running', 'running', 'stopped', 'starting', 'running', 'stopping', 'stopped']);
 });
+
+// 0.6.3 (user 18/12): a file of Royaumes\<key>\configs changed by hand stays at the next start.
+test('a key changed by hand in a realm\'s configs becomes its own value; the rest follows CoA; the launcher\'s keys stay its own', async () => {
+  const root = repack();
+  const dir = realmFolder(root, 'wildcard');
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, 'realm.json'), 'utf8'));
+  const coa = path.join(root, 'CoA-Bots', 'Core', 'configs');
+  fs.writeFileSync(path.join(coa, 'modules', 'ethereal_bazaar.conf'), '# Ethereal Bazaar\nEtherealBazaar.Enable = 1\nEtherealBazaar.TokenRate = 10\n');
+  const bazaar = path.join(dir, 'configs', 'modules', 'ethereal_bazaar.conf');
+  const own = () => JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'));
+  // First start after the update to 0.6.3: a folder without the record is kept aside, nothing is taken.
+  fs.mkdirSync(path.join(dir, 'configs', 'modules'), { recursive: true });
+  fs.writeFileSync(bazaar, 'EtherealBazaar.Enable = 0\n');
+  const first = await realms.writeConfigs(root, 'wildcard', saved);
+  assert.strictEqual(first.first, true);
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'configs-before-0.6.3', 'modules', 'ethereal_bazaar.conf'), 'utf8'), 'EtherealBazaar.Enable = 0\n');
+  assert.strictEqual(value(bazaar, 'EtherealBazaar.Enable'), '1');
+  assert.ok(fs.existsSync(path.join(dir, realms.CONFIGS_REF)));
+  // Changed by hand: kept, now and at every start, in settings.json.
+  fs.writeFileSync(bazaar, fs.readFileSync(bazaar, 'utf8').replace('EtherealBazaar.TokenRate = 10', 'EtherealBazaar.TokenRate = 25'));
+  const ws = path.join(dir, 'configs', 'worldserver.conf');
+  // A key the launcher sets for this realm (its database) changed by hand: not taken, written again, told in the log.
+  fs.writeFileSync(ws, fs.readFileSync(ws, 'utf8').replace(/^CharacterDatabaseInfo.*$/m, 'CharacterDatabaseInfo = "x;1;a;b;acore_characters"') + 'Rate.Drop.Item.Poor = 2\n');
+  // A file added by hand: its keys are the player's.
+  fs.writeFileSync(path.join(dir, 'configs', 'modules', 'my_module.conf'), 'MyModule.Enable = 1\n');
+  const second = await realms.writeConfigs(root, 'wildcard', saved);
+  assert.deepStrictEqual(second.taken.sort(), ['ethereal_bazaar.conf EtherealBazaar.TokenRate = 25', 'my_module.conf MyModule.Enable = 1', 'worldserver.conf Rate.Drop.Item.Poor = 2']);
+  assert.deepStrictEqual(second.refused, ['worldserver.conf CharacterDatabaseInfo']);
+  assert.strictEqual(value(bazaar, 'EtherealBazaar.TokenRate'), '25');
+  assert.match(value(ws, 'CharacterDatabaseInfo'), /acore_characters_wildcard"$/);
+  assert.strictEqual(own()['ethereal_bazaar.conf']['EtherealBazaar.TokenRate'], '25');
+  assert.match(fs.readFileSync(path.join(root, 'logs', 'launcher-realms.log'), 'utf8'), /set by the launcher.*CharacterDatabaseInfo/);
+  // A default of CoA changed later: the key not edited follows, the edited one stays.
+  fs.writeFileSync(path.join(coa, 'modules', 'ethereal_bazaar.conf'), 'EtherealBazaar.Enable = 0\nEtherealBazaar.TokenRate = 12\n');
+  const third = await realms.writeConfigs(root, 'wildcard', saved);
+  assert.deepStrictEqual(third.taken, []);
+  assert.strictEqual(value(bazaar, 'EtherealBazaar.Enable'), '0');
+  assert.strictEqual(value(bazaar, 'EtherealBazaar.TokenRate'), '25');
+  // A line commented out or removed by hand is not a value: nothing taken, it follows CoA.
+  fs.writeFileSync(bazaar, '# EtherealBazaar.Enable = 0\nEtherealBazaar.TokenRate = 25\n');
+  const fourth = await realms.writeConfigs(root, 'wildcard', saved);
+  assert.deepStrictEqual(fourth.taken, []);
+  assert.strictEqual(value(bazaar, 'EtherealBazaar.Enable'), '0');
+  // CoA's own files are never touched.
+  assert.strictEqual(fs.readFileSync(path.join(coa, 'modules', 'ethereal_bazaar.conf'), 'utf8'), 'EtherealBazaar.Enable = 0\nEtherealBazaar.TokenRate = 12\n');
+});
