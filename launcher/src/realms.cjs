@@ -382,18 +382,20 @@ async function confsOf(target) {
 async function takeHandEdits(root, key) {
   const dir = dirOf(root, key);
   const target = path.join(dir, 'configs');
-  if (!fs.existsSync(target)) return { taken: [], refused: [], first: false };
+  if (!fs.existsSync(target)) return { taken: [], refused: [], back: [], first: false };
   const ref = await readJson(path.join(dir, CONFIGS_REF));
   if (!ref?.files) {
     const kept = path.join(dir, 'configs-before-0.6.3');
     if (!fs.existsSync(kept)) await fsp.cp(target, kept, { recursive: true });
-    return { taken: [], refused: [], first: true };
+    return { taken: [], refused: [], back: [], first: true };
   }
   const now = await confsOf(target);
   const own = await ownSettings(root, key);
   // The eco mode writes its own value in the running realm's playerbots.conf: not the player's.
   const asleep = await eco.activeRecord(root, key).catch(() => null);
-  const taken = [], refused = [];
+  const taken = [], refused = [], back = [];
+  const source = {};
+  const sourceOf = async fileId => (source[fileId] ??= confPairs(await fsp.readFile(path.join(BOTS_CONFIGS(root), relOf(fileId)), 'utf8').catch(() => '')));
   for (const [fileId, pairs] of Object.entries(now)) {
     const before = ref.files[fileId] || null;
     const launcherKeys = new Set(ref.launcher?.[fileId] || []);
@@ -402,21 +404,24 @@ async function takeHandEdits(root, key) {
       if (!CONF_KEY.test(k)) continue;
       if (asleep && fileId === 'playerbots.conf' && k === 'AiPlayerbot.BotActiveAlone') continue;
       if (launcherKeys.has(k)) { refused.push(`${fileId} ${k}`); continue; }
+      // Put back by hand to CoA's value: it follows CoA again (not pinned, so it gets the next defaults).
+      if ((await sourceOf(fileId))[k] === v) { if (own[fileId]?.[k] !== undefined) { delete own[fileId][k]; back.push(`${fileId} ${k}`); } continue; }
       if (own[fileId]?.[k] === v) continue;
       own[fileId] = { ...own[fileId], [k]: v };
       taken.push(`${fileId} ${k} = ${v}`);
     }
   }
-  if (taken.length) await writeOwn(root, key, own);
-  if (taken.length || refused.length) {
+  if (taken.length || back.length) await writeOwn(root, key, own);
+  if (taken.length || refused.length || back.length) {
     await fsp.mkdir(path.join(root, 'logs'), { recursive: true }).catch(() => {});
     const at = new Date().toISOString();
     await fsp.appendFile(path.join(root, 'logs', 'launcher-realms.log'), [
       ...taken.map(line => `${at} ${key}: changed by hand in Royaumes\\${key}\\configs, kept as this realm's own value: ${line}\n`),
       ...refused.map(line => `${at} ${key}: changed by hand but set by the launcher for this realm (mode, databases, logs), written again: ${line}\n`),
+      ...back.map(line => `${at} ${key}: put back by hand to the value of CoA, follows CoA again: ${line}\n`),
     ].join('')).catch(() => {});
   }
-  return { taken, refused, first: false };
+  return { taken, refused, back, first: false };
 }
 
 // configs\ of the realm = layer 1 (copy), then 2 (its own values), then 3 (imposed), written before every start.

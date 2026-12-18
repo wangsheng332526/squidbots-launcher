@@ -786,3 +786,26 @@ test('a key changed by hand in a realm\'s configs becomes its own value; the res
   // CoA's own files are never touched.
   assert.strictEqual(fs.readFileSync(path.join(coa, 'modules', 'ethereal_bazaar.conf'), 'utf8'), 'EtherealBazaar.Enable = 0\nEtherealBazaar.TokenRate = 12\n');
 });
+
+test('a key of a module file the settings page does not know (EtherealBazaar.*) changed by hand: taken, in settings.json, written again at every start', async () => {
+  const root = repack();
+  const dir = realmFolder(root, 'living');
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, 'realm.json'), 'utf8'));
+  fs.writeFileSync(path.join(root, 'CoA-Bots', 'Core', 'configs', 'modules', 'ethereal_bazaar.conf'), 'EtherealBazaar.Enable = 1\nEtherealBazaar.RotationMinHours = 3\n');
+  await realms.writeConfigs(root, 'living', saved);
+  await realms.writeConfigs(root, 'living', saved);
+  const bazaar = path.join(dir, 'configs', 'modules', 'ethereal_bazaar.conf');
+  fs.writeFileSync(bazaar, fs.readFileSync(bazaar, 'utf8').replace('RotationMinHours = 3', 'RotationMinHours = 5'));
+  const taken = await realms.writeConfigs(root, 'living', saved);
+  assert.deepStrictEqual(taken.taken, ['ethereal_bazaar.conf EtherealBazaar.RotationMinHours = 5']);
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'))['ethereal_bazaar.conf']['EtherealBazaar.RotationMinHours'], '5');
+  for (let i = 0; i < 2; i++) { await realms.writeConfigs(root, 'living', saved); assert.strictEqual(value(bazaar, 'EtherealBazaar.RotationMinHours'), '5'); }
+  // Put back by hand to CoA's value: no longer pinned, it follows CoA's next default.
+  fs.writeFileSync(bazaar, fs.readFileSync(bazaar, 'utf8').replace('RotationMinHours = 5', 'RotationMinHours = 3'));
+  const back = await realms.writeConfigs(root, 'living', saved);
+  assert.deepStrictEqual([back.taken, back.back], [[], ['ethereal_bazaar.conf EtherealBazaar.RotationMinHours']]);
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'))['ethereal_bazaar.conf']?.['EtherealBazaar.RotationMinHours'], undefined);
+  fs.writeFileSync(path.join(root, 'CoA-Bots', 'Core', 'configs', 'modules', 'ethereal_bazaar.conf'), 'EtherealBazaar.Enable = 1\nEtherealBazaar.RotationMinHours = 4\n');
+  await realms.writeConfigs(root, 'living', saved);
+  assert.strictEqual(value(bazaar, 'EtherealBazaar.RotationMinHours'), '4');
+});
