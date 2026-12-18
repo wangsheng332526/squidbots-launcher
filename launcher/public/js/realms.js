@@ -572,8 +572,8 @@ const demoDone = () => ({ title: t('glance.demoTitle', 'Preview: nothing was era
 function resetWarning(name) {
   const list = items => `<ul>${items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>`;
   return `<div class="reset-warning"><strong>${icon('warning')}${esc(t('glance.resetWarnTitle', 'Everything played on {name} is erased', { name }))}</strong>
-    <div class="reset-columns"><div><em>${esc(t('glance.resetErased', 'Erased'))}</em>${list([t('glance.resetE1', 'Every character of this realm: those of the players AND the bots'), t('glance.resetE2', 'Guilds, mail and the auction house'), t('glance.resetE3', 'Achievements and server firsts'), t('glance.resetE4', 'Levels, gear, gold and quests of those characters')])}</div>
-    <div><em>${esc(t('glance.resetKept', 'Kept'))}</em>${list([t('glance.resetK1', 'The game accounts (log in as before)'), t('glance.resetK2', 'Your other realms'), t('glance.resetK3', 'The settings of this realm')])}</div></div>
+    <div class="reset-columns"><div><em>${esc(t('glance.resetErased', 'Erased'))}</em>${list([t('glance.resetE1', 'Every character of this realm: those of the players AND the bots'), t('glance.resetE2', 'Guilds, mail and the auction house'), t('glance.resetE3', 'Achievements and server firsts'), t('glance.resetE4', 'Levels, gear, gold and quests of those characters'), t('glance.resetE5', 'What SquidBot remembers of the old world (its events, the state of the bots)')])}</div>
+    <div><em>${esc(t('glance.resetKept', 'Kept'))}</em>${list([t('glance.resetK1', 'The game accounts (log in as before)'), t('glance.resetK2', 'Your other realms'), t('glance.resetK4', 'The settings: difficulty, number of bots, vanity, the .conf files')])}</div></div>
     <small>${esc(t('glance.resetSeller', 'The auction house seller and the Dungeon Clear driver are made again by themselves at the next start.'))}</small>
     <small>${esc(t('glance.resetSaved', 'A full copy is saved first (Backups): it can be put back.'))}</small></div>`;
 }

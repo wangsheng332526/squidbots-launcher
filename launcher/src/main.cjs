@@ -2148,7 +2148,10 @@ function registerIpc() {
     // config: another server on 8085 made the restore refuse (e2e bench 24/11, world on 8095).
     const world = serverControl()?.services.find(service => /world/i.test(service.id)) || config.server.services.find(service => service.id === 'world');
     await realms.stopAll(serverPath());
-    return serverTools().backup.restore(text(name, 80), { worldPort: world?.port });
+    const done = await serverTools().backup.restore(text(name, 80), { worldPort: world?.port });
+    // The backup a CoA reset made: SquidBot's state of that world comes back with it.
+    const state = await realms.restoreCoaState(serverPath(), text(name, 80)).catch(error => ({ error: error.message }));
+    return state ? (done && typeof done === 'object' ? { ...done, coaState: state } : done) : done;
   }));
   handle('backup:remove', name => serverTools().backup.remove(text(name, 80)));
   handle('backup:openFolder', async () => {

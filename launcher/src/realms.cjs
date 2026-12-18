@@ -1399,10 +1399,31 @@ async function resetCoa(root, { confirmName, realmName, backup, io = { ...realIo
   return { backup: saved, structure: dir, preview, emptied, moved };
 }
 
+// Restore of the server backup a CoA reset made: SquidBot's state of that world (moved aside by the reset) is put back
+// too, so the world is back whole (Pilote 18/12). The state of the new world is dropped (it was not saved).
+async function restoreCoaState(root, backupName) {
+  const base = path.join(root, 'Backups');
+  for (const name of (await fsp.readdir(base).catch(() => [])).filter(item => /^coa-reset-\d{8}-\d{6}$/.test(item)).sort().reverse()) {
+    const info = await readJson(path.join(base, name, 'backup.json'));
+    if (info?.kind !== 'coa-reset' || info.saved !== backupName) continue;
+    const put = [];
+    for (const rel of COA_RESET_STATE) {
+      const from = path.join(base, name, 'old-state', rel);
+      await fsp.rm(path.join(root, rel), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+      if (!fs.existsSync(from)) continue;
+      await fsp.mkdir(path.dirname(path.join(root, rel)), { recursive: true });
+      await fsp.cp(from, path.join(root, rel), { recursive: true });
+      put.push(rel.split(path.sep).join('/'));
+    }
+    return { reset: name, put };
+  }
+  return null;
+}
+
 // A world that ends within 5 minutes of a stop or a task of the launcher (an update, an upgrade, a reset...) was ended on
 // purpose, not crashed: the update tool stops the test world by itself (manage.py stop-all), unseen by the launcher, and
 // may end it after 5 minutes (Pilote 13/12, laptop: the world alone was started again after an update).
 const PURPOSE_MS = 5 * 60 * 1000;
 function endedOnPurpose(now, ...times) { return times.some(at => at && now - at < PURPOSE_MS); }
 
-module.exports = { endedOnPurpose, followed, RESETTABLE, coaPreview, resetCoa, COA_BOT_STATE, sellerOf, sameRealmName, worldPreview, backupRealm, resetWorld, realmBackups, restoreRealm, auctionPurgeSql, changedCount, imposedNow, lastWorldExit, endKind, logTail, realmEnd, stoppedOnPurpose, setPinner, livingOwn, clearOffline, setRealmName, ahbotSettingsOf, setAhbotSettingsOf, onlineRunning, shippedTables, syncShippedTables, MODES, queueMarked, memoryFor, neededMb, botsOnline, setDisabled, versionReady, modulesOf, setModule, coaAutostart, setCoaAutostart, skipCoaAtStart, anotherStarting, worldsRunning, realmPids, halted, stopTiming: timing, refreshBotConfigs, status, create, start, stop, stopAll, stopServer, startMarked, setOptions, settingsOf, saveSettings, purgeBots, writeConfigs, setKey };
+module.exports = { restoreCoaState, endedOnPurpose, followed, RESETTABLE, coaPreview, resetCoa, COA_BOT_STATE, sellerOf, sameRealmName, worldPreview, backupRealm, resetWorld, realmBackups, restoreRealm, auctionPurgeSql, changedCount, imposedNow, lastWorldExit, endKind, logTail, realmEnd, stoppedOnPurpose, setPinner, livingOwn, clearOffline, setRealmName, ahbotSettingsOf, setAhbotSettingsOf, onlineRunning, shippedTables, syncShippedTables, MODES, queueMarked, memoryFor, neededMb, botsOnline, setDisabled, versionReady, modulesOf, setModule, coaAutostart, setCoaAutostart, skipCoaAtStart, anotherStarting, worldsRunning, realmPids, halted, stopTiming: timing, refreshBotConfigs, status, create, start, stop, stopAll, stopServer, startMarked, setOptions, settingsOf, saveSettings, purgeBots, writeConfigs, setKey };

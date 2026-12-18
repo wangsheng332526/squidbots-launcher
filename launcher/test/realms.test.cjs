@@ -694,6 +694,13 @@ test('reset the world of CoA: name typed again, saved, structure kept, database 
   assert.ok(calls.some(call => /realmcharacters SET numchars = 0 WHERE realmid = 1/.test(call)));
   assert.match(await fsp.readFile(path.join(done.structure, 'acore_characters-seed.sql'), 'utf8'), /^USE `acore_characters`;/);
   assert.deepEqual(done.preview.players, [{ name: 'Thrall', level: 60 }]);
+  // Restore of that server backup: SquidBot's old state comes back, the new world's is dropped; another backup: nothing.
+  await fsp.mkdir(path.join(root, 'Core', 'Logs', 'squidbot'), { recursive: true });
+  await fsp.writeFile(path.join(root, 'Core', 'Logs', 'squidbot', 'new.jsonl'), 'new');
+  assert.equal(await realms.restoreCoaState(root, 'other.sql.gz'), null);
+  const back = await realms.restoreCoaState(root, 'saved.sql.gz');
+  assert.deepEqual(back.put, ['Core/Logs/squidbot', 'Core/Logs/bot-status.json']);
+  assert.ok(fs.existsSync(path.join(root, 'Core', 'Logs', 'squidbot', 'events.jsonl')) && !fs.existsSync(path.join(root, 'Core', 'Logs', 'squidbot', 'new.jsonl')));
   assert.deepEqual([realms.sellerOf('AuctionHouseBot.GUIDs = 1234'), realms.sellerOf('AuctionHouseBot.GUIDs = "0"'), realms.sellerOf('')], ['1234', '0', undefined]);
 });
 
