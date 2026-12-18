@@ -1337,8 +1337,10 @@ async function restoreRealm(root, key, id, { io = realIo(), now = new Date() } =
 // the whole server saved first; the structure of acore_characters (and its rows of updates) dumped, the database
 // dropped and made again from that structure (the repack runs with Updates.EnableDatabases = 0: the core would not
 // make it again); in acore_playerbots only the state tables tied to character guids emptied (the guids start again
-// from 1); auth kept whole (the bot accounts too), its counts of characters set to 0 and nobody online.
+// from 1); auth kept whole (the bot accounts too), its counts of characters set to 0 and its players offline.
+// Open to all from 0.6.3 (user 18/12: « il faudrait que cette fonction marche sur tous les types de serveurs »), after its bench.
 const COA_CHARACTERS = 'acore_characters';
+const COA_RESET_STATE = [path.join('Core', 'Logs', 'squidbot'), path.join('Core', 'Logs', 'bot-status.json')];
 const COA_BOT_STATE = ['playerbots_random_bots', 'playerbots_db_store', 'playerbots_guild_tasks', 'playerbots_custom_strategy', 'playerbots_equip_cache', 'playerbots_coa_soul', 'playerbots_coa_trust', 'playerbots_coa_mute', 'playerbots_coa_starter_weapon'];
 async function coaPreview(root, { io = realIo(), prefix = 'RNDBOT' } = {}) { return previewOf(root, COA_CHARACTERS, prefix, io); }
 function dumpArgs(root, args, file) {
@@ -1370,6 +1372,9 @@ async function resetCoa(root, { confirmName, realmName, backup, io = { ...realIo
   const missing = ['updates', ...STARTUP_ROWS].filter(table => tables.has(table) && !new RegExp(`INSERT INTO \`?${table}\`? `).test(seedText));
   if (missing.length) throw new Error(`The rows the server needs to start could not be saved (${missing.join(', ')}): nothing was reset.`);
   await fsp.writeFile(path.join(dir, 'backup.json'), JSON.stringify({ kind: 'coa-reset', at: now.toISOString(), saved, preview, seed, files: ['acore_characters-structure.sql', 'acore_characters-seed.sql'] }, null, 2));
+  // Nobody of the CoA realm is left « online » (a world that crashed leaves the flag): only the accounts with a character
+  // on it, before its characters are gone. A player on another realm that runs stays online there (Pilote 18/12).
+  await io.sql(root, `UPDATE acore_auth.account a JOIN (SELECT DISTINCT account FROM ${COA_CHARACTERS}.characters) c ON c.account = a.id SET a.online = 0`);
   await io.sql(root, `DROP DATABASE IF EXISTS ${COA_CHARACTERS}`);
   await io.loadFrom(root, structure);
   await io.loadFrom(root, seedFile);
@@ -1378,8 +1383,20 @@ async function resetCoa(root, { confirmName, realmName, backup, io = { ...realIo
   const empty = await startupRowsMissing(root, COA_CHARACTERS, io);
   if (empty.length) throw new Error(`The new characters database has no rows in ${empty.join(', ')} and would not start. Put it back from the backup ${saved} (Server, Database backups, Restore).`);
   for (const table of emptied) await io.sql(root, `TRUNCATE TABLE acore_playerbots.${table}`);
-  await io.sql(root, 'UPDATE acore_auth.realmcharacters SET numchars = 0 WHERE realmid = 1; UPDATE acore_auth.account SET online = 0');
-  return { backup: saved, structure: dir, preview, emptied };
+  await io.sql(root, 'UPDATE acore_auth.realmcharacters SET numchars = 0 WHERE realmid = 1');
+  // What SquidBot wrote about the old world (its events, the bots' status): moved into the reset's folder, as an extra
+  // realm's reset clears it (RESET_STATE). The CoA world writes it in Core\Logs.
+  const moved = [];
+  for (const rel of COA_RESET_STATE) {
+    const from = path.join(root, rel);
+    if (!fs.existsSync(from)) continue;
+    const to = path.join(dir, 'old-state', rel);
+    await fsp.mkdir(path.dirname(to), { recursive: true });
+    await fsp.cp(from, to, { recursive: true });
+    await fsp.rm(from, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    moved.push(rel.split(path.sep).join('/'));
+  }
+  return { backup: saved, structure: dir, preview, emptied, moved };
 }
 
 // A world that ends within 5 minutes of a stop or a task of the launcher (an update, an upgrade, a reset...) was ended on

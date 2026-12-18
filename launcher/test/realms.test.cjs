@@ -646,7 +646,7 @@ test('a realm creation that fails half-way drops the databases it made, never on
   assert.deepEqual(again.statements.filter(query => /^DROP DATABASE/.test(query)), ['DROP DATABASE IF EXISTS acore_playerbots_living']);
 });
 
-test('reset the world of CoA: name typed again, saved, structure kept, database made again, bot state emptied (to be benched)', async () => {
+test('reset the world of CoA: name typed again, saved, structure kept, database made again, bot state emptied, its players offline', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'coa-reset-'));
   const fsp = fs.promises;
   const calls = [];
@@ -670,7 +670,20 @@ test('reset the world of CoA: name typed again, saved, structure kept, database 
   assert.ok(!calls.some(call => /DROP/.test(call)));
   seedRows = good;
   calls.length = 0;
+  // SquidBot's state of the old world (Core\Logs): moved into the reset's folder, the rest of the logs stays.
+  await fsp.mkdir(path.join(root, 'Core', 'Logs', 'squidbot'), { recursive: true });
+  await fsp.writeFile(path.join(root, 'Core', 'Logs', 'squidbot', 'events.jsonl'), '{}\n');
+  await fsp.writeFile(path.join(root, 'Core', 'Logs', 'bot-status.json'), '{}');
+  await fsp.writeFile(path.join(root, 'Core', 'Logs', 'Server.log'), 'log');
   const done = await realms.resetCoa(root, { confirmName: ' my realm ', realmName: 'My Realm - CoA', backup, io: io() });
+  assert.deepEqual(done.moved, ['Core/Logs/squidbot', 'Core/Logs/bot-status.json']);
+  assert.ok(!fs.existsSync(path.join(root, 'Core', 'Logs', 'squidbot')) && !fs.existsSync(path.join(root, 'Core', 'Logs', 'bot-status.json')));
+  assert.ok(fs.existsSync(path.join(root, 'Core', 'Logs', 'Server.log')));
+  assert.ok(fs.existsSync(path.join(done.structure, 'old-state', 'Core', 'Logs', 'squidbot', 'events.jsonl')));
+  // Only the accounts with a character on CoA go offline, before the database is dropped (18/12): not a player on another realm.
+  const offline = calls.findIndex(call => /SET a\.online = 0/.test(call) && /SELECT DISTINCT account FROM acore_characters\.characters/.test(call));
+  assert.ok(offline >= 0 && offline < calls.findIndex(call => /^sql DROP/.test(call)));
+  assert.ok(!calls.some(call => /UPDATE acore_auth\.account SET online = 0/.test(call)));
   const order = calls.map(call => call.split(' ').slice(0, 2).join(' '));
   assert.ok(order.indexOf('backup') < order.findIndex(call => call === 'sql DROP'));
   assert.ok(order.findIndex(call => call === 'sql DROP') < order.indexOf('load acore_characters-structure.sql'));

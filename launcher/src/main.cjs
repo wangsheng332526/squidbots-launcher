@@ -94,8 +94,6 @@ const smokeDir = smokeArg ? path.resolve(smokeArg.slice('--smoke='.length)) : ''
 const previewMode = process.env.COA_PREVIEW === '1';
 const DEMO_INERT = new Set(['realms:purge', 'repack:purgeBots', 'realms:reset', 'realms:restore', 'repack:resetWorld']);
 const DEMO_PREVIEW = new Set(['realms:resetPreview', 'repack:resetPreview']);
-// Reset the world of the CoA realm: written, not proven by a bench yet (24/11). Runs only with COA_RESET_COA=1.
-const coaResetReady = process.env.COA_RESET_COA === '1';
 
 if (process.env.COA_LAUNCHER_PROFILE) app.setPath('userData', path.resolve(process.env.COA_LAUNCHER_PROFILE));
 app.setName('CoA Launcher Lite');
@@ -425,7 +423,6 @@ function publicConfig() {
     appName: config.appName,
     edition: config.edition,
     preview: previewMode,
-    coaResetReady,
     hasFeed: !!config.feedUrl,
     hasMmaps: !!config.server?.mmapsUrl,
     // The repack updater: core, bots and addon come from one signed update; the old bots channel is not offered.
@@ -1862,14 +1859,13 @@ function registerIpc() {
     done = { ...(await realms.purgeBots(serverPath(), text(key, 12), { house: options?.house !== false })), backup: saved?.dir || '' };
     return done;
   })); return { ...(await realmsStatus()), purged: done }; });
-  // Reset the world (Squid World only): what it erases, the reset itself (saved first), its saved copies and restoring one.
+  // Reset the world of an extra realm: what it erases, the reset itself (saved first), its saved copies and restoring one.
   handle('realms:resetPreview', key => withMysql(() => realms.worldPreview(serverPath(), text(key, 12))));
   handle('realms:reset', async (key, confirmName) => { let done = null; await loggedTask(`reset ${text(key, 12)} (typed « ${text(confirmName, 64)} »)`, () => oneServerJob(`resetting ${realms.MODES[text(key, 12)]?.title || key}`, () => withMysql(async () => { done = await realms.resetWorld(serverPath(), text(key, 12), { confirmName: text(confirmName, 64) }); return done; }))); return { ...(await realmsStatus()), reset: done }; });
   handle('realms:backups', key => realms.realmBackups(serverPath(), text(key, 12)));
   // Reset the world of the CoA realm (0.5.0): what it erases, then the reset itself (saved first, name typed again).
   handle('repack:resetPreview', () => withMysql(() => realms.coaPreview(serverPath())));
   handle('repack:resetWorld', async confirmName => {
-    if (!coaResetReady) throw new Error('Reset the world of Conquest of Azeroth is not available yet: it waits for its test bench. Nothing was erased.');
     const found = requireControl();
     if ((await found.status()).some(service => service.id === 'world' && service.state !== 'stopped')) throw new Error('Stop the worldserver first.');
     const realmName = (await network.readNetwork(serverPath())).name;
