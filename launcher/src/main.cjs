@@ -1717,7 +1717,7 @@ function registerIpc() {
     const conf = await fs.readFile(path.join(serverPath(), 'CoA-Bots', 'Core', 'configs', 'modules', 'playerbots.conf'), 'utf8').catch(() => '');
     const bots = Number(/^[ \t]*AiPlayerbot\.MaxRandomBots[ \t]*=[ \t]*(\d+)/m.exec(conf)?.[1]);
     const info = world?.state === 'running' ? await live.raCommand(serverPath(), 'server info', 6000).then(live.parseInfo).catch(() => null) : null;
-    return { id: 1, name: (await network.readNetwork(serverPath()).catch(() => null))?.name || '', state: world?.state || 'stopped', worldPort: world?.port, bots: Number.isFinite(bots) ? bots : null, players: info?.players ?? null, autostart: await realms.coaAutostart(serverPath()) };
+    return { id: 1, name: (await network.readNetwork(serverPath()).catch(() => null))?.name || '', state: world?.state || 'stopped', worldPort: world?.port, bots: Number.isFinite(bots) ? bots : null, players: info?.players ?? null, autostart: await realms.coaAutostart(serverPath()), configsReady: fs_exists(realms.configsFolder(serverPath(), 'coa') || '') };
   };
   const realmsStatus = async () => {
     // Screenshot tours only (--smoke): made-up realms, like COA_SMOKE_LIVE for the home page.
@@ -1881,6 +1881,14 @@ function registerIpc() {
   });
   handle('realms:restore', async (key, id) => { let done = null; await loggedTask(`restore ${text(key, 12)} from ${text(id, 120)}`, () => oneServerJob(`restoring ${realms.MODES[text(key, 12)]?.title || key}`, () => withMysql(async () => { done = await realms.restoreRealm(serverPath(), text(key, 12), text(id, 120)); return done; }))); return { ...(await realmsStatus()), restored: done }; });
   handle('realms:disable', async (key, off) => { await withMysql(() => realms.setDisabled(serverPath(), text(key, 12), off === true)); return realmsStatus(); });
+  handle('realms:openConfigs', async key => {
+    const folder = realms.configsFolder(serverPath(), text(key, 12));
+    if (!folder) throw new Error('Unknown realm.');
+    if (!fs_exists(folder)) throw new Error('This realm has no config folder yet: start it once.');
+    launcherLog(`config folder opened: ${folder}`);
+    const error = await shell.openPath(folder);
+    if (error) throw new Error(error);
+  });
   handle('realms:openLogs', async key => { const error = await shell.openPath(path.join(serverPath(), 'Royaumes', text(key, 12).replace(/[^a-z]/g, ''), 'Logs')); if (error) throw new Error(error); });
   // The world console only reads and writes a bare file name (PlayerDump.DisallowPaths = 1), in the worldserver's own
   // folder (where manage.py starts it): the launcher moves the file to <server>\Characters, or puts it there to import.

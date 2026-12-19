@@ -878,3 +878,11 @@ test('the wizard reads the bot count as it is: 0 stays 0, empty or invalid gives
   assert.match(source, /bots: wizardBotCount\(value\('AiPlayerbot\.MaxRandomBots'\)\)/);
   assert.match(source, /new Set\(\[0, 100, 250, 500/);
 });
+
+test('the config folder of each realm is built by the launcher: CoA reads CoA-Bots\\Core\\configs, a realm its own configs', () => {
+  const root = path.join('D:', 'srv');
+  assert.strictEqual(realms.configsFolder(root, 'coa'), path.join(root, 'CoA-Bots', 'Core', 'configs'));
+  for (const key of ['wildcard', 'reborn', 'dawnrise', 'living']) assert.strictEqual(realms.configsFolder(root, key), path.join(root, 'Royaumes', key, 'configs'));
+  for (const bad of ['', '..', '../..', 'C:\\Windows', '__proto__', 'constructor', 'toString', 'unknown', null, undefined]) assert.strictEqual(realms.configsFolder(root, bad), null, String(bad));
+  assert.strictEqual(realms.configsFolder('', 'coa'), null);
+});

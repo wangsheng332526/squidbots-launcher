@@ -94,6 +94,9 @@ const BOT_COUNT = ['AiPlayerbot.MinRandomBots', 'AiPlayerbot.MaxRandomBots'];
 const botCount = (value, fallback) => /^\d+$/.test(String(value ?? '').trim()) ? Number(String(value).trim()) : fallback;
 
 const dirOf = (root, key) => path.join(root, 'Royaumes', key);
+// The config folder a realm's worldserver really reads (user, 19/12: one « open » button per realm). CoA: CoA-Bots\Core\configs,
+// not Core\configs (a player edited Core\configs\modules and saw no change). Only a key the launcher knows; null otherwise.
+const configsFolder = (root, key) => (!root ? null : key === 'coa' ? path.join(root, 'CoA-Bots', 'Core', 'configs') : Object.hasOwn(MODES, key) ? path.join(dirOf(root, key), 'configs') : null);
 const BOTS_CONFIGS = root => path.join(root, 'CoA-Bots', 'Core', 'configs');
 const worldExe = root => path.join(root, 'CoA-Bots', 'Core', 'worldserver.exe');
 // Where a settings file of the page is, inside configs\ of a realm.
@@ -1513,4 +1516,4 @@ async function restoreCoaState(root, backupName) {
 const PURPOSE_MS = 5 * 60 * 1000;
 function endedOnPurpose(now, ...times) { return times.some(at => at && now - at < PURPOSE_MS); }
 
-module.exports = { takeHandEdits, confPairs, CONFIGS_REF, restoreCoaState, endedOnPurpose, followed, RESETTABLE, coaPreview, resetCoa, COA_BOT_STATE, sellerOf, sameRealmName, worldPreview, backupRealm, resetWorld, realmBackups, restoreRealm, auctionPurgeSql, changedCount, imposedNow, lastWorldExit, endKind, logTail, realmEnd, stoppedOnPurpose, setPinner, livingOwn, clearOffline, setRealmName, ahbotSettingsOf, setAhbotSettingsOf, onlineRunning, shippedTables, syncShippedTables, MODES, queueMarked, memoryFor, neededMb, botsOnline, setDisabled, versionReady, modulesOf, setModule, coaAutostart, setCoaAutostart, skipCoaAtStart, anotherStarting, worldsRunning, realmPids, halted, stopTiming: timing, refreshBotConfigs, status, create, start, stop, stopAll, stopServer, startMarked, setOptions, settingsOf, saveSettings, purgeBots, writeConfigs, setKey };
+module.exports = { configsFolder, takeHandEdits, confPairs, CONFIGS_REF, restoreCoaState, endedOnPurpose, followed, RESETTABLE, coaPreview, resetCoa, COA_BOT_STATE, sellerOf, sameRealmName, worldPreview, backupRealm, resetWorld, realmBackups, restoreRealm, auctionPurgeSql, changedCount, imposedNow, lastWorldExit, endKind, logTail, realmEnd, stoppedOnPurpose, setPinner, livingOwn, clearOffline, setRealmName, ahbotSettingsOf, setAhbotSettingsOf, onlineRunning, shippedTables, syncShippedTables, MODES, queueMarked, memoryFor, neededMb, botsOnline, setDisabled, versionReady, modulesOf, setModule, coaAutostart, setCoaAutostart, skipCoaAtStart, anotherStarting, worldsRunning, realmPids, halted, stopTiming: timing, refreshBotConfigs, status, create, start, stop, stopAll, stopServer, startMarked, setOptions, settingsOf, saveSettings, purgeBots, writeConfigs, setKey };

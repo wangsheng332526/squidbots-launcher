@@ -157,6 +157,7 @@ contextBridge.exposeInMainWorld('launcher', Object.freeze({
   realmsOptions: (key, options) => call('realms:options', key, options || {}),
   realmsEco: (key, on) => call('realms:eco', key, on === true),
   realmsOpenLogs: key => call('realms:openLogs', key),
+  realmsOpenConfigs: key => call('realms:openConfigs', key),
   realmsPurge: (key, options) => call('realms:purge', key, options),
   realmsResetPreview: key => call('realms:resetPreview', key),
   realmsReset: (key, confirmName) => call('realms:reset', key, confirmName),

@@ -12,25 +12,29 @@
                 "Reset the world now works on the Conquest of Azeroth realm too, not only on the other realms: a completely new adventure from zero. The whole server is saved first (Settings, Backups), you type the realm's name to confirm, and game accounts and settings are kept.",
                 "A change you make by hand in a realm's files (Royaumes\\<realm>\\configs) now stays when the realm starts: it becomes a setting of that realm, and the rest keeps following the Conquest of Azeroth settings. The changes made before this version are kept aside in configs-before-0.6.3.",
                 "A greyed button of a realm now says why in its tooltip: the realm runs (stop it first) or another realm task is running.",
-                "The setup wizard now keeps 0 random bots (a world with only your own alts) and offers it: before, it read 0 as 500 and wrote 500 back when you applied it."
+                "The setup wizard now keeps 0 random bots (a world with only your own alts) and offers it: before, it read 0 as 500 and wrote 500 back when you applied it.",
+                "A Config files button on every realm, the Conquest of Azeroth one included, opens the folder that realm's server really reads (for Conquest of Azeroth: CoA-Bots\\Core\\configs)."
             ],
             "fr": [
                 "Remettre le monde à neuf marche aussi sur le royaume Conquest of Azeroth, plus seulement sur les autres royaumes : une aventure toute neuve, depuis zéro. Tout le serveur est d’abord sauvegardé (Réglages, Sauvegardes), vous retapez le nom du royaume pour confirmer, et les comptes de jeu et les réglages sont gardés.",
                 "Une modification faite à la main dans les fichiers d’un royaume (Royaumes\\<royaume>\\configs) tient maintenant au démarrage : elle devient un réglage de ce royaume, et le reste suit toujours les réglages de Conquest of Azeroth. Les modifications faites avant cette version sont mises de côté dans configs-before-0.6.3.",
                 "Un bouton grisé d’un royaume dit maintenant pourquoi dans son infobulle : le royaume tourne (arrêtez-le d’abord) ou une autre tâche de royaume est en cours.",
-                "L’assistant de réglage garde maintenant 0 bot aléatoire (un monde avec seulement vos alts) et le propose : avant, il lisait 0 comme 500 et réécrivait 500 quand vous l’appliquiez."
+                "L’assistant de réglage garde maintenant 0 bot aléatoire (un monde avec seulement vos alts) et le propose : avant, il lisait 0 comme 500 et réécrivait 500 quand vous l’appliquiez.",
+                "Un bouton Fichiers de config sur chaque royaume, Conquest of Azeroth compris, ouvre le dossier que le serveur de ce royaume lit vraiment (pour Conquest of Azeroth : CoA-Bots\\Core\\configs)."
             ],
             "ru": [
                 "Сброс мира теперь работает и на мире Conquest of Azeroth, а не только на других мирах: совершенно новое приключение с нуля. Сначала сохраняется весь сервер (Настройки, Резервные копии), вы вводите имя мира для подтверждения, игровые учётные записи и настройки сохраняются.",
                 "Изменение, сделанное вручную в файлах мира (Royaumes\\<мир>\\configs), теперь сохраняется при запуске: оно становится настройкой этого мира, а остальное по-прежнему следует настройкам Conquest of Azeroth. Изменения, сделанные до этой версии, сохранены в configs-before-0.6.3.",
                 "Неактивная кнопка мира теперь объясняет в подсказке почему: мир запущен (сначала остановите его) или идёт другая задача миров.",
-                "Мастер настройки теперь сохраняет 0 случайных ботов (мир только с вашими альтами) и предлагает этот вариант: раньше он читал 0 как 500 и записывал 500 при применении."
+                "Мастер настройки теперь сохраняет 0 случайных ботов (мир только с вашими альтами) и предлагает этот вариант: раньше он читал 0 как 500 и записывал 500 при применении.",
+                "Кнопка «Файлы конфигурации» у каждого мира, включая Conquest of Azeroth, открывает папку, которую действительно читает сервер этого мира (для Conquest of Azeroth: CoA-Bots\\Core\\configs)."
             ],
             "zh": [
                 "“重置世界”现在也适用于 Conquest of Azeroth 国度，而不仅是其他国度：从零开始的全新冒险。会先保存整个服务器（设置，备份），你需要再次输入国度名称确认，游戏账号和设置都会保留。",
                 "现在手动修改国度文件（Royaumes\\<国度>\\configs）后，启动时会保留：它会成为该国度的设置，其余部分仍跟随 Conquest of Azeroth 的设置。此版本之前的修改保存在 configs-before-0.6.3 中。",
                 "国度的灰色按钮现在会在提示中说明原因：国度正在运行（请先停止）或另一个国度任务正在进行。",
-                "设置向导现在会保留 0 个随机机器人（只有您自己的小号的世界）并提供此选项：以前它把 0 读作 500，并在应用时写回 500。"
+                "设置向导现在会保留 0 个随机机器人（只有您自己的小号的世界）并提供此选项：以前它把 0 读作 500，并在应用时写回 500。",
+                "每个国度（包括 Conquest of Azeroth）都有“配置文件”按钮，可打开该国度服务器真正读取的文件夹（Conquest of Azeroth 为 CoA-Bots\\Core\\configs）。"
             ]
         }
     },
