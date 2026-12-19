@@ -845,3 +845,36 @@ test('a value changed in the realm\'s Settings after an edit by hand of the same
   assert.strictEqual(value(bots, 'AiPlayerbot.MaxRandomBots'), '60');
   assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'))['playerbots.conf']['AiPlayerbot.MaxRandomBots'], '60');
 });
+
+test('0 random bots is a real choice: kept by the realm settings, its configs and its status; empty or invalid falls back', async () => {
+  const root = repack();
+  const dir = realmFolder(root, 'reborn');
+  await realms.saveSettings(root, 'reborn', [{ file: 'playerbots.conf', key: 'AiPlayerbot.MinRandomBots', value: '0' }, { file: 'playerbots.conf', key: 'AiPlayerbot.MaxRandomBots', value: '0' }]);
+  const own = JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'))['playerbots.conf'];
+  assert.deepStrictEqual([own['AiPlayerbot.MinRandomBots'], own['AiPlayerbot.MaxRandomBots']], ['0', '0']);
+  await realms.writeConfigs(root, 'reborn', JSON.parse(fs.readFileSync(path.join(dir, 'realm.json'), 'utf8')));
+  const pb = path.join(dir, 'configs', 'modules', 'playerbots.conf');
+  assert.strictEqual(value(pb, 'AiPlayerbot.MinRandomBots'), '0');
+  assert.strictEqual(value(pb, 'AiPlayerbot.MaxRandomBots'), '0');
+  assert.strictEqual((await realms.status(root, { live: false })).realms.find(realm => realm.key === 'reborn').bots, 0);
+  // A realm with no value of its own reads CoA's: 0 there is 0 too, not "unknown".
+  const other = repack();
+  const otherDir = realmFolder(other, 'wildcard');
+  await realms.writeConfigs(other, 'wildcard', JSON.parse(fs.readFileSync(path.join(otherDir, 'realm.json'), 'utf8')));
+  fs.rmSync(path.join(otherDir, 'settings.json'), { force: true });
+  const coaConf = path.join(other, 'CoA-Bots', 'Core', 'configs', 'modules', 'playerbots.conf');
+  fs.writeFileSync(coaConf, fs.readFileSync(coaConf, 'utf8').replace(/= 500/g, '= 0'));
+  assert.strictEqual((await realms.status(other, { live: false })).realms.find(realm => realm.key === 'wildcard').bots, 0);
+});
+
+test('the wizard reads the bot count as it is: 0 stays 0, empty or invalid gives 500, and 0 is offered', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'wizard.js'), 'utf8');
+  const fn = /function wizardBotCount\(text\) \{[\s\S]*?\n\}/.exec(source)[0];
+  const wizardBotCount = new Function(`${fn}; return wizardBotCount;`)();
+  assert.strictEqual(wizardBotCount('0'), 0);
+  assert.strictEqual(wizardBotCount(' 0 '), 0);
+  assert.strictEqual(wizardBotCount('750'), 750);
+  for (const bad of ['', '  ', 'many', '-5', '1.5', undefined, null]) assert.strictEqual(wizardBotCount(bad), 500, String(bad));
+  assert.match(source, /bots: wizardBotCount\(value\('AiPlayerbot\.MaxRandomBots'\)\)/);
+  assert.match(source, /new Set\(\[0, 100, 250, 500/);
+});

@@ -37,7 +37,7 @@ function wizardInitial() {
     step: 0, applying: false, log: [], done: false,
     from: { style, pvp },
     style, pvp,
-    bots: Number(value('AiPlayerbot.MaxRandomBots')) || 500,
+    bots: wizardBotCount(value('AiPlayerbot.MaxRandomBots')),
     around: value('AiPlayerbot.OnlineSelection.FollowPlayerLevels') === '1',
     xp: Number(value('Rate.XP.Kill')) || 1,
     botXp: value('AiPlayerbot.RandomBotXPRate') || '1',
@@ -69,6 +69,11 @@ const wizardAdvised = () => {
   const total = App.state.conf?.memory?.totalMb;
   return total ? Math.max(100, Math.min(3000, Math.floor((total - 4500 - 4000) / 7 / 50) * 50)) : 500;
 };
+
+// The player's bot count as it is, 0 included (a solo world with only their alts); only an empty or invalid value falls back to 500.
+function wizardBotCount(text) {
+  return /^\d+$/.test(String(text ?? '').trim()) ? Number(String(text).trim()) : 500;
+}
 
 // Every value the choices set, only for the settings this server has.
 function wizardChanges(w) {
@@ -192,7 +197,7 @@ function wizardStepView(id) {
   }
   if (id === 'bots') {
     const advised = wizardAdvised();
-    const steps = [...new Set([100, 250, 500, 1000, 1500, 2000, advised, w.bots])].filter(n => n <= 3000).sort((a, b) => a - b);
+    const steps = [...new Set([0, 100, 250, 500, 1000, 1500, 2000, advised, w.bots])].filter(n => n <= 3000).sort((a, b) => a - b);
     return `<p class="wiz-lead">${esc(t('wizard.botsLead', 'How many random bots? Each one costs a little memory; this PC handles about {n}.', { n: advised }))}</p>
       <div class="wiz-pills">${steps.map(n => pillChoice('bots', n, String(n), n === advised)).join('')}</div>
       ${wizSwitch('around', t('wizard.aroundTitle', 'Bots online around my level'), t('wizard.aroundText', 'The realm keeps twice as many bots and logs in those near the level of the players online. No bot changes level. Nice with few players.'))}${wizardLanguage()}`;

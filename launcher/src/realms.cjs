@@ -90,6 +90,8 @@ const KEY = /^[a-z]{3,12}$/;
 const CONF_KEY = /^[A-Za-z][A-Za-z0-9_.-]{0,99}$/;
 const FILE_ID = /^[A-Za-z0-9_.-]{1,60}\.conf$/;
 const BOT_COUNT = ['AiPlayerbot.MinRandomBots', 'AiPlayerbot.MaxRandomBots'];
+// A bot count as written, 0 included (a world with only the player's alts); empty or invalid gives the fallback.
+const botCount = (value, fallback) => /^\d+$/.test(String(value ?? '').trim()) ? Number(String(value).trim()) : fallback;
 
 const dirOf = (root, key) => path.join(root, 'Royaumes', key);
 const BOTS_CONFIGS = root => path.join(root, 'CoA-Bots', 'Core', 'configs');
@@ -325,7 +327,7 @@ async function status(root, { live: withLive = true } = {}) {
     const own = await ownSettings(root, key);
     const changed = changedCount(key, own);
     let bots = Number(own['playerbots.conf']?.[BOT_COUNT[1]]);
-    if (!Number.isFinite(bots)) bots = Number(confValue(await fsp.readFile(path.join(BOTS_CONFIGS(root), 'modules', 'playerbots.conf'), 'utf8').catch(() => ''), BOT_COUNT[1])) || null;
+    if (!Number.isFinite(bots)) bots = botCount(confValue(await fsp.readFile(path.join(BOTS_CONFIGS(root), 'modules', 'playerbots.conf'), 'utf8').catch(() => ''), BOT_COUNT[1]), null);
     let info = null;
     if (open && withLive && !live.raBusy(root, p.raPort)) info = await live.raCommand(root, 'server info', 6000, p.raPort).then(live.parseInfo).catch(() => null);
     const queued = !open && !pid && !saved.disabled && queue.waiting.includes(key);
@@ -739,7 +741,7 @@ async function create(root, key, { bots = key === 'living' ? LIVING_BOTS : DEFAU
   const own = await ownSettings(root, key);
   let changed = false;
   if (!own['playerbots.conf']?.[BOT_COUNT[1]]) {
-    const count = String(Math.max(0, Math.min(2000, m.bots ?? (Number(bots) || DEFAULT_BOTS))));
+    const count = String(Math.max(0, Math.min(2000, m.bots ?? botCount(bots, DEFAULT_BOTS))));
     own['playerbots.conf'] = { ...own['playerbots.conf'], [BOT_COUNT[0]]: count, [BOT_COUNT[1]]: count };
     changed = true;
   }

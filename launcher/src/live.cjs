@@ -140,7 +140,8 @@ function withRealms(stats, list) {
 function botsTarget(root) {
   try {
     const conf = fs.readFileSync(path.join(root, 'CoA-Bots', 'Core', 'configs', 'modules', 'playerbots.conf'), 'utf8');
-    return Number(/^[ \t]*AiPlayerbot\.MaxRandomBots[ \t]*=[ \t]*(\d+)/m.exec(conf)?.[1]) || null;
+    const found = /^[ \t]*AiPlayerbot\.MaxRandomBots[ \t]*=[ \t]*(\d+)/m.exec(conf)?.[1];
+    return found === undefined ? null : Number(found);
   } catch { return null; }
 }
 

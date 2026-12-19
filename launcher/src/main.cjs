@@ -1785,13 +1785,13 @@ function registerIpc() {
     let shown = '';
     if (options?.start === true) {
       await realmBase(false);
-      await realms.create(serverPath(), text(key, 12), { bots: Number(options?.bots) || undefined, name: text(options?.name, 32) || undefined, notify: line => send('realms:progress', line) });
+      await realms.create(serverPath(), text(key, 12), { bots: /^\d+$/.test(String(options?.bots ?? '').trim()) ? Number(options.bots) : undefined, name: text(options?.name, 32) || undefined, notify: line => send('realms:progress', line) });
       // The new realm's card (background, description) in the authserver's config before the authserver starts.
       shown = await applyCards(serverPath()).catch(() => 'later');
       await realms.start(serverPath(), text(key, 12));
       await requireControl().start('auth');
       await realmsOnline();
-    } else { await withMysql(() => realms.create(serverPath(), text(key, 12), { bots: Number(options?.bots) || undefined, name: text(options?.name, 32) || undefined, notify: line => send('realms:progress', line) })); shown = await applyCards(serverPath()).catch(() => 'later'); }
+    } else { await withMysql(() => realms.create(serverPath(), text(key, 12), { bots: /^\d+$/.test(String(options?.bots ?? '').trim()) ? Number(options.bots) : undefined, name: text(options?.name, 32) || undefined, notify: line => send('realms:progress', line) })); shown = await applyCards(serverPath()).catch(() => 'later'); }
     const cardsLater = shown === 'later';
     // A server open to other PCs: the new realm's world port joins the firewall rules (Windows asks for the
     // administrator; refused, the realm stays created and Who can join > Open the firewall does it later).
