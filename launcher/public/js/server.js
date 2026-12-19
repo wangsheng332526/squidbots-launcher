@@ -893,6 +893,8 @@ function loadConfIndex() {
 // Where a value of a realm comes from: Conquest of Azeroth, the realm itself (back to CoA in one click), or its mode.
 function originTag(setting) {
   if (!setting.origin) return '';
+  // Dungeon Clear on Wildcard and Reborn (0.6.3): free to switch, said experimental there.
+  if (setting.experimental) return `${originTag({ ...setting, experimental: false })}<span class="origin experimental">${icon('info')}${esc(t('realms.experimentalType', 'Experimental on this realm type'))}</span>`;
   // Named after the realm (Wildcard, Reborn…): « game mode » alone was read as the Modules tab.
   if (setting.origin === 'mode') {
     const realm = App.state.conf?.realm?.name || confRealm();

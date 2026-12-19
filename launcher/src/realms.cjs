@@ -26,10 +26,10 @@ const os = require('node:os');
 const MODES = {
   wildcard: {
     id: 2, name: 'Darkmoon (Wildcard)', prefix: 'rndwc', step: 1,
+    // Dungeon Clear is no longer imposed off (0.6.3, user 19/12 « go lle choix 2 »): off by default (DC_OFF_FIRST), the
+    // player may switch it on, in Settings or by hand, and it stays. Experimental on this realm type.
     keys: {
       'mod-coa-challenges.conf': { 'CoAChallenges.GameModes.Realm': 'WildCard' },
-      // Dungeon Clear stays on the CoA realm only (not made for these modes yet).
-      'mod_dungeon_clear.conf': { 'DungeonClear.Enable': '0' },
       'coa.conf': { 'CoA.GameModeMask': '64', 'CoA.ClassModel': '"hero"', 'CoA.RealmType': '"live seasonal"', 'CoA.MapClass10ToWarrior': '0', 'CoA.ClientBooleanConfigs': '"CONFIG_LEGACY_CHARACTER_ADVANCEMENT_ENABLED=0"' },
       // Only the Hero class (10) can be created.
       'worldserver.conf': { 'PlayerStart.CustomSpells': '1', 'AlwaysMaxSkillForLevel': '1', 'CharacterCreating.Disabled.ClassMask': '4294966783' },
@@ -37,9 +37,8 @@ const MODES = {
   },
   reborn: {
     id: 3, name: 'Bronzebeard (Reborn)', prefix: 'rndwr', step: 2,
+    // Dungeon Clear: off by default, no longer imposed (see Wildcard).
     keys: {
-      // Dungeon Clear stays on the CoA realm only (not made for these modes yet).
-      'mod_dungeon_clear.conf': { 'DungeonClear.Enable': '0' },
       'coa.conf': { 'CoA.ClassModel': '"wcr"' },
       'playerbots.conf': { 'AiPlayerbot.CoaClassesOnly': '0' },
       // The ten classes of the original game only: 0xFFFFFA00 closes class 10 (bit 9) and classes 12 and up.
@@ -179,6 +178,7 @@ async function readOwn(root, key) {
 // « Auto-gear at level 60 » off (3.2.2, user 24/11: « prochaine update on force ce champs à OFF pas d'autogear du tout
 // quand que le joueur le sélectionne pas »): CoaSelfFoundMaxLevel 80, self-loot at every level.
 const AT60_OFF = ['AiPlayerbot.CoaSelfFoundMaxLevel', '80'];
+const DC_OFF_FIRST = ['wildcard', 'reborn'];
 const OLD_CREATION_DEFAULTS = [
   // Squid World made before 0.4.3 (livingOwn of 0.4.0 wrote 100, the first betas 150): no launch premium (Economie, 13/11).
   { id: 'launch-premium-0', key: 'living', file: 'playerbots.conf', setting: 'AiPlayerbot.CoaEconomy.LaunchCurve.LaunchPremiumPercent', old: ['100', '150'], now: '0' },
@@ -191,6 +191,10 @@ const OLD_CREATION_DEFAULTS = [
   { id: 'at60-off-3.2.2', key: '*', file: 'playerbots.conf', setting: AT60_OFF[0], force: true, now: AT60_OFF[1] },
   // 3.2.2: server firsts off on Squid World (a 3.2.1 core can crash on them; Pilote 24/11). Its creation wrote 1: a value
   // still at 1 goes to 0, once; a 0 stays. Turned on again later by the player, it is never undone.
+  // 0.6.3: Dungeon Clear no longer imposed off on Wildcard and Reborn (user 19/12). A realm with no value of its own
+  // would now follow CoA (on): it gets 0 once, as before, so nothing turns on by surprise; a realm made later gets it at
+  // its first read, so 0 is its creation default. Switched on afterwards (Settings or by hand), it is never undone.
+  ...DC_OFF_FIRST.map(key => ({ id: 'dungeon-clear-off-0.6.3', key, file: 'mod_dungeon_clear.conf', setting: 'DungeonClear.Enable', old: [], absent: true, now: '0' })),
   { id: 'serverfirst-off-3.2.2', key: 'living', file: 'playerbots.conf', setting: 'AiPlayerbot.CoaWorld.ServerFirst.Enable', old: ['1'], now: '0' },
 ];
 // The Classic pack of 0.4.2 wrote these at their 0.4.2 defaults, which 3.1 turns on (Pilote, 14/11). A realm's value
@@ -505,8 +509,9 @@ async function settingsOf(root, key, overview) {
     const locked = lock[setting.file]?.[setting.key];
     const mine = own[setting.file]?.[setting.key];
     if (locked !== undefined) return { ...setting, coaValue: setting.value, value: unquote(setting, locked), origin: 'mode' };
-    if (mine !== undefined) return { ...setting, coaValue: setting.value, value: unquote(setting, mine), origin: 'own' };
-    return { ...setting, coaValue: setting.value, origin: 'coa' };
+    const experimental = DC_OFF_FIRST.includes(key) && setting.key === 'DungeonClear.Enable' ? { experimental: true } : {};
+    if (mine !== undefined) return { ...setting, ...experimental, coaValue: setting.value, value: unquote(setting, mine), origin: 'own' };
+    return { ...setting, ...experimental, coaValue: setting.value, origin: 'coa' };
   });
   // The masters not shown (overview.masters): the realm's own or imposed value wins over CoA's, as for the settings.
   const masters = { ...(overview.masters || {}) };

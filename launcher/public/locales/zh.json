@@ -1170,6 +1170,7 @@
   "realms.whyStarting": "不可用：国度正在启动；运行后即可停止。",
   "realms.whyStopping": "不可用：国度正在停止，请等待其结束。",
   "realms.configsNoBots": "不可用：此服务器未安装 CoA Bots（没有 CoA-Bots\\Core\\configs 文件夹）。",
+  "realms.experimentalType": "在此类国度上为实验性功能",
   "realms.whyBusy": "不可用：另一个国度任务正在进行，请等待其结束。",
   "realms.tools": "工具",
   "realms.dangerZone": "会删除或隐藏的操作",
