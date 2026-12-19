@@ -887,7 +887,7 @@ test('the config folder of each realm is built by the launcher: CoA reads CoA-Bo
   assert.strictEqual(realms.configsFolder('', 'coa'), null);
 });
 
-test('Dungeon Clear on Wildcard and Reborn (0.6.3): off by default, free to switch on, kept; CoA, Living and Dawnrise unchanged', async () => {
+test('Dungeon Clear on Wildcard, Reborn and Dawnrise (0.6.3): off by default, free to switch on, kept; CoA and Living unchanged', async () => {
   const root = repack();
   const coa = path.join(root, 'CoA-Bots', 'Core', 'configs');
   fs.mkdirSync(path.join(coa, 'modules'), { recursive: true });
@@ -895,7 +895,7 @@ test('Dungeon Clear on Wildcard and Reborn (0.6.3): off by default, free to swit
   const coaBefore = snapshot(path.join(root, 'CoA-Bots'));
   const overview = { settings: [{ file: 'mod_dungeon_clear.conf', key: 'DungeonClear.Enable', kind: 'bool', value: '1' }] };
   const conf = key => path.join(root, 'Royaumes', key, 'configs', 'modules', 'mod_dungeon_clear.conf');
-  for (const key of ['wildcard', 'reborn']) {
+  for (const key of ['wildcard', 'reborn', 'dawnrise']) {
     const saved = JSON.parse(fs.readFileSync(path.join(realmFolder(root, key), 'realm.json'), 'utf8'));
     // A new realm, or one made before 0.6.3 with no value of its own: 0, never on by surprise.
     await realms.writeConfigs(root, key, saved);
@@ -921,13 +921,28 @@ test('Dungeon Clear on Wildcard and Reborn (0.6.3): off by default, free to swit
     page = await realms.settingsOf(root, key, overview);
     assert.notStrictEqual(page.settings[0].origin, 'mode', key);
   }
-  // Dawnrise keeps it imposed off; the CoA realm's files are never touched.
-  const dawn = JSON.parse(fs.readFileSync(path.join(realmFolder(root, 'dawnrise'), 'realm.json'), 'utf8'));
-  await realms.writeConfigs(root, 'dawnrise', dawn);
-  assert.strictEqual(value(conf('dawnrise'), 'DungeonClear.Enable'), '0');
-  assert.strictEqual((await realms.settingsOf(root, 'dawnrise', overview)).settings[0].origin, 'mode');
+  // The CoA realm's files are never touched.
   assert.strictEqual(snapshot(path.join(root, 'CoA-Bots')), coaBefore);
   // Living imposes nothing on it: it follows CoA (on), as before 0.6.3.
   assert.strictEqual(realms.MODES.living.keys['mod_dungeon_clear.conf'], undefined);
-  assert.deepStrictEqual(Object.keys(realms.MODES).filter(key => realms.MODES[key].keys['mod_dungeon_clear.conf']), ['dawnrise']);
+  assert.deepStrictEqual(Object.keys(realms.MODES).filter(key => realms.MODES[key].keys['mod_dungeon_clear.conf']), []);
+});
+
+test('a Living realm with Dungeon Clear on (it follows CoA) keeps it on after the update to 0.6.3', async () => {
+  const root = repack();
+  const coa = path.join(root, 'CoA-Bots', 'Core', 'configs');
+  fs.mkdirSync(path.join(coa, 'modules'), { recursive: true });
+  fs.writeFileSync(path.join(coa, 'modules', 'mod_dungeon_clear.conf'), '# Dungeon Clear\nDungeonClear.Enable = 1\n');
+  const dir = realmFolder(root, 'living', { id: 5 });
+  // As 0.6.2 left it: no value of its own, no record of the written configs, the folder with 1 (CoA's value).
+  fs.mkdirSync(path.join(dir, 'configs', 'modules'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'configs', 'modules', 'mod_dungeon_clear.conf'), 'DungeonClear.Enable = 1\n');
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, 'realm.json'), 'utf8'));
+  const conf = path.join(dir, 'configs', 'modules', 'mod_dungeon_clear.conf');
+  for (let start = 0; start < 2; start++) {
+    await realms.writeConfigs(root, 'living', saved);
+    assert.strictEqual(value(conf, 'DungeonClear.Enable'), '1');
+  }
+  const own = JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'));
+  assert.strictEqual(own['mod_dungeon_clear.conf']?.['DungeonClear.Enable'], undefined);
 });

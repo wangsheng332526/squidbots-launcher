@@ -14,7 +14,7 @@
                 "A greyed button of a realm now says why in its tooltip: the realm runs (stop it first) or another realm task is running.",
                 "The setup wizard now keeps 0 random bots (a world with only your own alts) and offers it: before, it read 0 as 500 and wrote 500 back when you applied it.",
                 "A Config files button on every realm, the Conquest of Azeroth one included, opens the folder that realm's server really reads (for Conquest of Azeroth: CoA-Bots\\Core\\configs).",
-                "Dungeon Clear can now be switched on for Warcraft Reborn and Wildcard realms. It is off by default there and still experimental."
+                "Dungeon Clear can now be switched on for Warcraft Reborn, Wildcard and Dawnrise realms. It is off by default there and still experimental."
             ],
             "fr": [
                 "Remettre le monde à neuf marche aussi sur le royaume Conquest of Azeroth, plus seulement sur les autres royaumes : une aventure toute neuve, depuis zéro. Tout le serveur est d’abord sauvegardé (Réglages, Sauvegardes), vous retapez le nom du royaume pour confirmer, et les comptes de jeu et les réglages sont gardés.",
@@ -22,7 +22,7 @@
                 "Un bouton grisé d’un royaume dit maintenant pourquoi dans son infobulle : le royaume tourne (arrêtez-le d’abord) ou une autre tâche de royaume est en cours.",
                 "L’assistant de réglage garde maintenant 0 bot aléatoire (un monde avec seulement vos alts) et le propose : avant, il lisait 0 comme 500 et réécrivait 500 quand vous l’appliquiez.",
                 "Un bouton Fichiers de config sur chaque royaume, Conquest of Azeroth compris, ouvre le dossier que le serveur de ce royaume lit vraiment (pour Conquest of Azeroth : CoA-Bots\\Core\\configs).",
-                "Dungeon Clear peut maintenant être activé sur les royaumes Warcraft Reborn et Wildcard. Il y est désactivé par défaut et reste expérimental."
+                "Dungeon Clear peut maintenant être activé sur les royaumes Warcraft Reborn, Wildcard et Dawnrise. Il y est désactivé par défaut et reste expérimental."
             ],
             "ru": [
                 "Сброс мира теперь работает и на мире Conquest of Azeroth, а не только на других мирах: совершенно новое приключение с нуля. Сначала сохраняется весь сервер (Настройки, Резервные копии), вы вводите имя мира для подтверждения, игровые учётные записи и настройки сохраняются.",
@@ -30,7 +30,7 @@
                 "Неактивная кнопка мира теперь объясняет в подсказке почему: мир запущен (сначала остановите его) или идёт другая задача миров.",
                 "Мастер настройки теперь сохраняет 0 случайных ботов (мир только с вашими альтами) и предлагает этот вариант: раньше он читал 0 как 500 и записывал 500 при применении.",
                 "Кнопка «Файлы конфигурации» у каждого мира, включая Conquest of Azeroth, открывает папку, которую действительно читает сервер этого мира (для Conquest of Azeroth: CoA-Bots\\Core\\configs).",
-                "Dungeon Clear теперь можно включить на мирах Warcraft Reborn и Wildcard. Там он по умолчанию выключен и пока экспериментальный."
+                "Dungeon Clear теперь можно включить на мирах Warcraft Reborn, Wildcard и Dawnrise. Там он по умолчанию выключен и пока экспериментальный."
             ],
             "zh": [
                 "“重置世界”现在也适用于 Conquest of Azeroth 国度，而不仅是其他国度：从零开始的全新冒险。会先保存整个服务器（设置，备份），你需要再次输入国度名称确认，游戏账号和设置都会保留。",
@@ -38,7 +38,7 @@
                 "国度的灰色按钮现在会在提示中说明原因：国度正在运行（请先停止）或另一个国度任务正在进行。",
                 "设置向导现在会保留 0 个随机机器人（只有您自己的小号的世界）并提供此选项：以前它把 0 读作 500，并在应用时写回 500。",
                 "每个国度（包括 Conquest of Azeroth）都有“配置文件”按钮，可打开该国度服务器真正读取的文件夹（Conquest of Azeroth 为 CoA-Bots\\Core\\configs）。",
-                "现在可以在 Warcraft Reborn 和 Wildcard 国度上开启 Dungeon Clear。它在那里默认关闭，仍为实验性功能。"
+                "现在可以在 Warcraft Reborn、Wildcard 和 Dawnrise 国度上开启 Dungeon Clear。它在那里默认关闭，仍为实验性功能。"
             ]
         }
     },
