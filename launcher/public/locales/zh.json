@@ -1654,6 +1654,7 @@
   "wizard.botColl1": "仅你的小号",
   "wizard.botColl2": "所有机器人",
   "wizard.botCollTitle": "机器人的幻化",
+  "wizard.botsZero": "0（仅您自己的小号）",
   "wizard.botsLead": "要多少随机机器人？每个会占用少量内存；这台电脑大约能承载 {n} 个。",
   "wizard.cardText": "几个简单的问题（服务器类型、等级、机器人、PvP...），每项都有推荐，修改前会显示汇总。",
   "wizard.cardTitle": "设置向导",

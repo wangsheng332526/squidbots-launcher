@@ -1646,6 +1646,7 @@
   "wizard.freshTitle": "Nouveau départ",
   "wizard.freshText": "Chaque bot part du niveau 1 et monte en jouant, équipé normalement : le monde grandit avec vous.",
   "wizard.resetNote": "Ce style fait repartir les bots du niveau 1 : à la fin, les bots aléatoires sont supprimés puis recréés (une sauvegarde est faite avant). Vos personnages et vos alts restent.",
+  "wizard.botsZero": "0 (seulement vos alts)",
   "wizard.botsLead": "Combien de bots aléatoires ? Chacun prend un peu de mémoire ; ce PC en supporte environ {n}.",
   "wizard.aroundTitle": "Bots en ligne autour de mon niveau",
   "wizard.aroundText": "Le royaume garde deux fois plus de bots et connecte ceux qui sont proches du niveau des joueurs en ligne. Aucun bot ne change de niveau. Idéal avec peu de joueurs.",

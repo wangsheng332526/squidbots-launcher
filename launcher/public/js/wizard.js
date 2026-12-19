@@ -199,7 +199,7 @@ function wizardStepView(id) {
     const advised = wizardAdvised();
     const steps = [...new Set([0, 100, 250, 500, 1000, 1500, 2000, advised, w.bots])].filter(n => n <= 3000).sort((a, b) => a - b);
     return `<p class="wiz-lead">${esc(t('wizard.botsLead', 'How many random bots? Each one costs a little memory; this PC handles about {n}.', { n: advised }))}</p>
-      <div class="wiz-pills">${steps.map(n => pillChoice('bots', n, String(n), n === advised)).join('')}</div>
+      <div class="wiz-pills">${steps.map(n => pillChoice('bots', n, n === 0 ? t('wizard.botsZero', '0 (only your own alts)') : String(n), n === advised)).join('')}</div>
       ${wizSwitch('around', t('wizard.aroundTitle', 'Bots online around my level'), t('wizard.aroundText', 'The realm keeps twice as many bots and logs in those near the level of the players online. No bot changes level. Nice with few players.'))}${wizardLanguage()}`;
   }
   if (id === 'xp') return `<p class="wiz-lead">${esc(t('wizard.xpLead', 'How fast do you level up?'))}</p>
