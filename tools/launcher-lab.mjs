@@ -84,9 +84,12 @@ function pageOf(ws) {
   };
   const closeDialogs = async () => { for (let i = 0; i < 4; i++) if (await ev("(() => { const d = document.querySelector('#dialog'); if (!d?.open) return false; d.close(); return true; })()")) await sleep(400); else break; };
   // A real click: the mouse moves, presses for 90 ms (a hand takes 60 to 120), releases. `find` is an expression giving the element.
+  // Returns 'ok', 'absent', 'disabled' (greyed: not clicked) or 'covered by …'.
   const clickOn = async (find, hold = 90) => {
-    const at = await ev(`(() => { const e = ${find}; if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const p = { x: r.x + r.width / 2, y: r.y + r.height / 2 }; const top = document.elementFromPoint(p.x, p.y); return top && (e === top || e.contains(top)) ? p : { covered: top?.className || top?.tagName || 'outside' }; })()`);
+    const at = await ev(`(() => { const e = ${find}; if (!e) return null; if (e.disabled || e.closest?.('button:disabled, fieldset:disabled, [aria-disabled="true"]')) return { disabled: true }; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const p = { x: r.x + r.width / 2, y: r.y + r.height / 2 }; const top = document.elementFromPoint(p.x, p.y); return top && (e === top || e.contains(top)) ? p : { covered: top?.className || top?.tagName || 'outside' }; })()`);
     if (!at) return 'absent';
+    // A greyed control takes no click: never reported as done (0.6.3, a Stop clicked while greyed looked like a dead stop).
+    if (at.disabled) return 'disabled';
     if (at.covered) return `covered by ${at.covered}`;
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at });
     await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', clickCount: 1 });
