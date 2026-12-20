@@ -118,3 +118,37 @@ test('another build really at work: said already running, no error written', { s
   assert.equal(saved(root).error, undefined);
   tidy(root);
 });
+
+// 0.6.3 (Pilote, 20/12): after « Update (steps 2 and 3) » the maps whose data changed got the new fingerprint written
+// over the old one and were never built again (only the new maps were). Now they are built again; a map with navigation
+// but no fingerprint (a repack's own) is still recorded as it is, never built again.
+test('Update the data: maps whose data changed are built again, their fingerprint is not written over', { skip }, async () => {
+  const root = repack('run');
+  const put = (file, size) => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), Buffer.alloc(size)); };
+  for (const [id, size] of [[13, 10], [33, 11], [40, 12], [47, 13]]) put(`Data/maps/${String(id).padStart(3, '0')}3131.map`, size);
+  for (const id of [13, 33, 40]) put(`Data/mmaps/${String(id).padStart(3, '0')}.mmap`, 4);
+  const h13 = assembler.mapHash(root, 13);
+  fs.writeFileSync(path.join(root, '.state', 'assemble.json'), JSON.stringify({ mmaps: { maps: { 13: h13, 33: 'built-from-the-old-data' }, total: 4 } }));
+  assert.deepEqual(assembler.changedMmaps(root), [33]);
+  assert.deepEqual(assembler.missingMmaps(root), [47]);
+  const result = await assembler.buildMissingMmaps(root);
+  assert.equal(result.started, true);
+  const maps = saved(root).maps;
+  assert.equal(maps['13'], h13, 'unchanged: kept');
+  assert.equal(maps['33'], 'built-from-the-old-data', 'changed: left for the generator to build again');
+  assert.equal(maps['40'], assembler.mapHash(root, 40), "a repack's own navigation: recorded, not built");
+  assert.equal(maps['47'], undefined, 'new: built');
+  for (let i = 0; i < 20 && saved(root).running; i++) await new Promise(resolve => setTimeout(resolve, 500));
+  await new Promise(resolve => setTimeout(resolve, 1000));
+  // Nothing new nor changed: nothing is started.
+  const quiet = repack('run');
+  fs.mkdirSync(path.join(quiet, 'Data', 'maps'), { recursive: true });
+  fs.writeFileSync(path.join(quiet, 'Data', 'maps', '0133131.map'), Buffer.alloc(10));
+  fs.mkdirSync(path.join(quiet, 'Data', 'mmaps'), { recursive: true });
+  fs.writeFileSync(path.join(quiet, 'Data', 'mmaps', '013.mmap'), Buffer.alloc(4));
+  fs.writeFileSync(path.join(quiet, '.state', 'assemble.json'), JSON.stringify({ mmaps: { maps: { 13: assembler.mapHash(quiet, 13) }, total: 1 } }));
+  assert.deepEqual(assembler.changedMmaps(quiet), []);
+  assert.equal((await assembler.buildMissingMmaps(quiet)).already, true);
+  tidy(quiet);
+  tidy(root);
+});

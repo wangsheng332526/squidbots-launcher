@@ -250,19 +250,22 @@ async function downloadMmaps(folder, onEvent, only) {
 }
 let mmapsFetching = false;
 
-// Maps new in the game (a client patch: « Update the data » extracts them, the navigation maps were finished before)
-// get their navigation without touching any other map: ours are downloaded when they match this game, the rest is
-// built here in the background. Says what is true (22/11: « added » was said with nothing built): how many maps had
+// Maps new in the game, and maps whose data a client patch changed (« Update the data » extracts them, the navigation
+// maps were finished before), get their navigation without touching any other map: ours are downloaded when they match
+// this game, the rest is built here in the background. Says what is true (22/11: « added » was said with nothing built): how many maps had
 // none, how many were downloaded, and whether the build of the others is at work. Throws with the reason otherwise.
 async function fillMissingMmaps(folder, onEvent = () => {}) {
   const missing = assembler.missingMmaps(folder);
-  if (!missing.length) return { missing: 0, downloaded: 0, building: false };
+  // 0.6.3: also the maps whose data changed (a patched game taken again), not only the new ones.
+  const changed = assembler.changedMmaps(folder);
+  const todo = [...missing, ...changed];
+  if (!todo.length) return { missing: 0, changed: 0, downloaded: 0, building: false };
   if (mmapsFetching) throw new Error('Another operation is running.');
   mmapsFetching = true;
   try {
     if (config.server.mmapsUrl && canFetchMmaps(folder)) {
       const data = await publishedMmaps().catch(() => null);
-      const maps = Object.fromEntries(missing.filter(id => data?.maps?.[String(id)]).map(id => [String(id), data.maps[String(id)]]));
+      const maps = Object.fromEntries(todo.filter(id => data?.maps?.[String(id)]).map(id => [String(id), data.maps[String(id)]]));
       // The version seen stays the one of this server: a newer set of ours is still offered in Verification.
       if (Object.keys(maps).length) {
         await downloadMmaps(folder, onEvent, { ...data, version: assembler.state(folder).mmaps.published, maps })
@@ -270,14 +273,14 @@ async function fillMissingMmaps(folder, onEvent = () => {}) {
       }
     }
   } finally { mmapsFetching = false; }
-  const left = assembler.missingMmaps(folder);
-  const result = { missing: missing.length, downloaded: missing.length - left.length, building: false };
+  const left = [...assembler.missingMmaps(folder), ...assembler.changedMmaps(folder)];
+  const result = { missing: missing.length, changed: changed.length, downloaded: todo.length - left.length, building: false };
   if (!left.length) return result;
   const build = await assembler.buildMissingMmaps(folder);
   if (build.started) return { ...result, building: true };
   // Ended at once with nothing left to build: the maps are there.
-  if (!assembler.missingMmaps(folder).length) return { ...result, downloaded: result.downloaded };
-  throw new Error('The navigation of the new maps could not be started. See Assembler\logs\mmaps-run.log.');
+  if (!assembler.missingMmaps(folder).length && !assembler.changedMmaps(folder).length) return result;
+  throw new Error('The navigation of the new maps could not be started. See Assembler\\logs\\mmaps-run.log.');
 }
 
 // The three steps of the maps of a server assembled from the player's game, each with its state:

@@ -336,16 +336,28 @@ function missingMmaps(folder) {
   return [...mapIds(folder)].filter(id => !have.has(id) && !(String(id) in (mm.maps || {}))).sort((a, b) => a - b);
 }
 
-// Only the maps without navigation are built: every other map here is taken as built from the data as they are now,
-// so the generator leaves it as it is (even one whose data a client patch changed; Rebuild does every map again).
+// Maps whose navigation was built from other maps/vmaps than those here now: data taken again from a patched game by
+// « Update (steps 2 and 3) ». Their navigation is downloaded (ours, when it matches) or built again (Pilote, 20/12:
+// before 0.6.3 the new fingerprint was written over the old one and nothing was built again).
+function changedMmaps(folder) {
+  const mm = readJson(path.join(folder, '.state', 'assemble.json'))?.mmaps || {};
+  let have = new Set();
+  try { have = new Set(fs.readdirSync(path.join(folder, 'Data', 'mmaps')).map(name => /^(\d{3,})\.mmap$/i.exec(name)).filter(Boolean).map(m => Number(m[1]))); } catch {}
+  return [...mapIds(folder)].filter(id => have.has(id) && mm.maps?.[String(id)] && !(String(id) in (mm.failed || {})) && mm.maps[String(id)] !== mapHash(folder, id)).sort((a, b) => a - b);
+}
+
+// The maps without navigation and those whose data changed are built (the generator builds every map whose recorded
+// fingerprint differs from its data). A map with navigation but no fingerprint at all (a repack brought with its own
+// navigation) is recorded as built from its data as they are: it is not built again.
 function buildMissingMmaps(folder) {
   const missing = new Set(missingMmaps(folder));
-  if (!missing.size || state(folder).mmaps.running) return Promise.resolve({ started: state(folder).mmaps.running, already: true });
+  const changed = changedMmaps(folder);
+  if ((!missing.size && !changed.length) || state(folder).mmaps.running) return Promise.resolve({ started: state(folder).mmaps.running, already: true });
   const file = path.join(folder, '.state', 'assemble.json');
   const saved = readJson(file) || {};
   const mm = saved.mmaps = saved.mmaps || {};
   mm.maps = mm.maps || {};
-  for (const id of mapIds(folder)) if (!missing.has(id) && !(String(id) in (mm.failed || {}))) mm.maps[String(id)] = mapHash(folder, id);
+  for (const id of mapIds(folder)) if (!missing.has(id) && !(String(id) in (mm.failed || {})) && !mm.maps[String(id)]) mm.maps[String(id)] = mapHash(folder, id);
   for (const id of missing) if (mm.failed) delete mm.failed[String(id)];
   delete mm.paused;
   delete mm.error;
@@ -412,4 +424,4 @@ function clientKept(folder, client) {
 }
 function forgetKept(folder) { try { fs.rmSync(path.join(folder, KEPT), { force: true }); } catch {} }
 
-module.exports = { state, assemble, refreshScript, startMmaps, mmapsStart, clearStaleLock, readRunLog, stopMmaps, pauseForUpdate, rebuildMmaps, clientChanged, keepClient, clientKept, forgetKept, clientPrint, worldImport, fetchMmaps, missingMmaps, buildMissingMmaps, mapHash, checkWorkLinks, STEPS, busy };
+module.exports = { state, assemble, refreshScript, startMmaps, mmapsStart, clearStaleLock, readRunLog, stopMmaps, pauseForUpdate, rebuildMmaps, clientChanged, keepClient, clientKept, forgetKept, clientPrint, worldImport, fetchMmaps, missingMmaps, changedMmaps, buildMissingMmaps, mapHash, checkWorkLinks, STEPS, busy };

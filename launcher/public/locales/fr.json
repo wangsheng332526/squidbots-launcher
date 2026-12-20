@@ -1538,6 +1538,7 @@
   "maps.doData": "2 · Les données du serveur sont reprises de votre jeu : environ 30 minutes, le serveur est d'abord arrêté. Vos personnages, les bots et la base de données restent.",
   "maps.doDownload": "3 · La navigation qui a changé est téléchargée ({version}).",
   "maps.doBuild": "3 · La navigation qui manque encore est téléchargée quand la nôtre correspond à votre jeu, construite ici en arrière-plan sinon.",
+  "maps.doBuildData": "3 · La navigation des cartes nouvelles ou modifiées est téléchargée quand la nôtre correspond à votre jeu, construite ici en arrière-plan sinon.",
   "maps.confirmTitle": "Mettre à jour les cartes du serveur ?",
   "maps.confirm": "Mettre à jour",
   "maps.building": "La navigation est en construction en arrière-plan : sa progression est sur l'accueil.",

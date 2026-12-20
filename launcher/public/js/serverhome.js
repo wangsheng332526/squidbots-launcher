@@ -1012,7 +1012,9 @@ Object.assign(App.actions, {
     const lines = [];
     if (todo.includes('data')) lines.push(t('maps.doData', '2 · The data of the server are taken again from your game: about 30 minutes, the server is stopped first. Your characters, the bots and the database stay.'));
     if (todo.includes('download')) lines.push(t('maps.doDownload', '3 · The navigation that changed is downloaded ({version}).', { version: steps.update }));
-    if (todo.includes('missing') || todo.includes('resume')) lines.push(t('maps.doBuild', '3 · The navigation still missing is downloaded when ours matches your game, built here in the background otherwise.'));
+    // After step 2, the maps whose data changed get their navigation again too, not only the new ones (0.6.3).
+    if (todo.includes('data')) lines.push(t('maps.doBuildData', '3 · The navigation of the maps that are new or changed is downloaded when ours matches your game, built here in the background otherwise.'));
+    else if (todo.includes('missing') || todo.includes('resume')) lines.push(t('maps.doBuild', '3 · The navigation still missing is downloaded when ours matches your game, built here in the background otherwise.'));
     if (!await confirmDialog({ title: t('maps.confirmTitle', 'Update the maps of the server?'), body: lines.map(esc).join('<br>'), confirm: t('maps.confirm', 'Update') })) return;
     if (todo.includes('data')) {
       App.state.assembleError = '';
