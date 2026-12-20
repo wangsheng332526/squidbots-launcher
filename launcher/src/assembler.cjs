@@ -55,16 +55,18 @@ function state(folder) {
 }
 
 // The assembler of a 2.8.3 package downloads with Python's own certificates, which an antivirus that inspects HTTPS
-// breaks: the one bundled here falls back on Windows's curl.exe. It replaces the package's copy (kept as .bak) only
-// when that copy has no fallback and knows no command the bundled one lacks (a newer package keeps its own).
+// breaks: the one bundled here falls back on Windows's curl.exe. It replaces the package's copy (kept as .bak) when
+// that copy is older (no fallback, or a lower ASSEMBLER_REV: 0.6.4 keeps the vmaps a client does not have, Pilote
+// 20/12) and knows no command the bundled one lacks (a newer package keeps its own).
 const BUNDLED = path.join(__dirname, 'data', 'coa_assemble.py');
 const commands = text => [...text.matchAll(/add_parser\("([\w-]+)"/g)].map(match => match[1]);
+const revision = text => Number(/^ASSEMBLER_REV = (\d+)$/m.exec(text)?.[1] || 0);
 function refreshScript(folder) {
   try {
     const file = path.join(folder, SCRIPT);
     const current = fs.readFileSync(file, 'utf8');
-    if (current.includes('def curl_download(')) return;
     const bundled = fs.readFileSync(BUNDLED, 'utf8');
+    if (current.includes('def curl_download(') && revision(current) >= revision(bundled)) return;
     if (!commands(current).every(name => commands(bundled).includes(name))) return;
     fs.copyFileSync(file, `${file}.bak`);
     fs.writeFileSync(file, bundled);

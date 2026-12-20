@@ -15,7 +15,8 @@ let pythonHome = '';
 try { pythonHome = execFileSync('python', ['-c', 'import sys; print(sys.base_prefix)'], { encoding: 'utf8' }).trim(); } catch {}
 
 // A repack whose « assembler » does what `mode` says; its Python is the one of this PC (a junction).
-const FAKE = `# def curl_download(  (a package script: never replaced by the launcher's copy)
+const FAKE = `# def curl_download(  (a package script of a high revision: never replaced by the launcher's copy)
+ASSEMBLER_REV = 999
 import json, os, pathlib, sys, time
 root = pathlib.Path.cwd()
 mode = (root / "mode.txt").read_text().strip()

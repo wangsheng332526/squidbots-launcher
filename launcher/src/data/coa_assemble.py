@@ -33,6 +33,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+# Révision de ce fichier : le launcher remplace la copie d'un paquet de révision plus ancienne (refreshScript).
+ASSEMBLER_REV = 1
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 BIN = HERE / "bin"
@@ -248,6 +250,32 @@ def step_maps(client, state):
     shutil.rmtree(work, ignore_errors=True)
 
 
+# Fichiers d'une carte dans vmaps : 1911.vmtree, 1911_28_23.vmtile (les modèles .vmo/.m2 n'ont pas de numéro de carte).
+VMAP_MAP_FILE = re.compile(r"^(\d+)(?:\.vmtree|_\d+_\d+\.vmtile)$", re.IGNORECASE)
+
+
+def keep_absent_vmaps(new, old):
+    """3.6.1 (Pilote, 20/12) : les vmaps d'une mise à jour (Akhen 1911, Road 937 en 3.6.0) ne sont pas dans tous
+    les clients ; « Update the data » les effaçait en remplaçant Data/vmaps. Les fichiers de l'ancien dossier absents
+    de la nouvelle extraction sont gardés, sauf ceux d'une carte que l'extraction a produite (rien n'est mélangé).
+    Rend les cartes gardées."""
+    if not old.is_dir():
+        return []
+    have = {p.name.lower() for p in new.iterdir()}
+    extracted = {int(m.group(1)) for m in (VMAP_MAP_FILE.match(n) for n in have) if m}
+    kept = set()
+    for p in old.iterdir():
+        if not p.is_file() or p.name.lower() in have:
+            continue
+        m = VMAP_MAP_FILE.match(p.name)
+        if m and int(m.group(1)) in extracted:
+            continue
+        shutil.copy2(p, new / p.name)
+        if m:
+            kept.add(int(m.group(1)))
+    return [f"{mid:03d}" for mid in sorted(kept)]
+
+
 def step_vmaps(client, state):
     work = fresh_dir(DATA / ".work-vmaps")
     emit("step", step="vmaps", text="Extracting buildings and objects (vmaps)")
@@ -284,6 +312,9 @@ def step_vmaps(client, state):
             emit("log", step="vmaps", text=f"{error} Trying again.")
     if len(list((work / "vmaps").iterdir())) < 1000:
         raise Fail("The vmaps are incomplete (see Assembler/logs/vmaps-*.log).")
+    kept = keep_absent_vmaps(work / "vmaps", DATA / "vmaps")
+    if kept:
+        emit("log", step="vmaps", text=f"Kept from the previous vmaps (not in this game): maps {', '.join(kept)}.")
     swap_in(work / "vmaps", DATA / "vmaps")
     shutil.rmtree(work, ignore_errors=True)
 
@@ -1005,6 +1036,28 @@ def cmd_status(args):
     print(json.dumps(out, ensure_ascii=False))
 
 
+def cmd_mmaps_adopt(args):
+    """Navigation posée par une mise à jour (fichiers de la publication) : inscrite comme construite depuis les données
+    actuelles de ces cartes, pour que le générateur ne la refasse pas et que le téléchargement ne la reprenne pas.
+    --manifest (facultatif) : le manifeste publié, dont le sha256 de chaque carte est noté comme source."""
+    manifest = (read_json(Path(args.manifest)) or {}) if args.manifest else {}
+    state = load_state()
+    mm = state.setdefault("mmaps", {})
+    adopted = []
+    for mid in args.map:
+        h, n = map_hash(mid)
+        if not n or not (DATA / "mmaps" / f"{mid:03d}.mmap").is_file():
+            raise Fail(f"Map {mid} has no data or no navigation here: nothing to adopt.")
+        mm.setdefault("maps", {})[str(mid)] = h
+        mm.get("failed", {}).pop(str(mid), None)
+        entry = (manifest.get("maps") or {}).get(str(mid))
+        if entry and entry.get("sha256"):
+            mm.setdefault("source", {})[str(mid)] = entry["sha256"]
+        adopted.append(mid)
+    save_state(state)
+    emit("done", steps=["mmaps-adopt"], maps=adopted)
+
+
 def cmd_client_changed(args):
     """Le client a-t-il changé depuis la dernière extraction ? (DBC/cartes à refaire)"""
     state = load_state()
@@ -1034,12 +1087,15 @@ def main():
     mf = sub.add_parser("mmaps-fetch")
     mf.add_argument("--manifest", required=True)
     mf.add_argument("--base", required=True)
+    ma = sub.add_parser("mmaps-adopt")
+    ma.add_argument("--map", type=int, action="append", required=True)
+    ma.add_argument("--manifest")
     args = parser.parse_args()
     JSON_OUT = args.json
     try:
         {"run": cmd_run, "mmaps": lambda a: (step_mmaps(a.threads), emit("done", steps=["mmaps"])),
          "status": cmd_status, "client-changed": cmd_client_changed, "fill-sql": cmd_fill_sql,
-         "mmaps-pack": cmd_mmaps_pack, "mmaps-fetch": cmd_mmaps_fetch}[args.command](args)
+         "mmaps-pack": cmd_mmaps_pack, "mmaps-fetch": cmd_mmaps_fetch, "mmaps-adopt": cmd_mmaps_adopt}[args.command](args)
     except Fail as error:
         emit("error", message=str(error))
         raise SystemExit(2)
