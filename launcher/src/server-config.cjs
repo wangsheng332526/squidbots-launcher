@@ -259,7 +259,7 @@ class ServerConfig {
     };
     const settings = [];
     for (const setting of CATALOG.settings) {
-      if (CATALOG.groups.find(group => group.id === setting.group)?.needsDist && !(await distKnows(setting))) continue;
+      if ((setting.needsDist || CATALOG.groups.find(group => group.id === setting.group)?.needsDist) && !(await distKnows(setting))) continue;
       const values = await valuesOf(setting.file);
       let current = values?.get(setting.key);
       // A setting of a newer core, absent from a file updated from an older one: shown at its default, its line written

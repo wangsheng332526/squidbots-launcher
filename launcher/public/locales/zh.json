@@ -1602,6 +1602,7 @@
   "maps.game.kept": "您选择保留修改过的文件：服务器数据与其不一致。",
   "maps.data.ok": "已是最新。",
   "maps.data.todo": "需要从您的游戏重新提取（约 30 分钟；会先停止服务器，角色和机器人保留）。",
+  "maps.talents": "游戏中天赋被拒绝（“Spec 60 is not valid for your custom class”）？此更新可解决该问题。",
   "maps.data.running": "正在从您的游戏提取…（进度见主页）",
   "maps.nav.ok": "{total} 张地图中已有 {done} 张。",
   "maps.nav.missing": "{count} 张新地图没有导航（{maps}）：机器人在那里走直线。",

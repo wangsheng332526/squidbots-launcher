@@ -1051,3 +1051,20 @@ for (const key of Object.keys(realms.MODES)) {
     assert.strictEqual(value(path.join(dir, 'configs', lockFile === 'worldserver.conf' ? '' : 'modules', lockFile), lockKey), String(lock[lockFile][lockKey]));
   });
 }
+
+test('the settings of CoA Bots 3.6.1 on a realm: a list of names is its own, kept at every start, out of bounds refused', async () => {
+  const root = repack();
+  const dir = realmFolder(root, 'living', { id: 5 });
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, 'realm.json'), 'utf8'));
+  const file = 'playerbots.conf', key = 'AiPlayerbot.CoaWorld.SimExcludeGuilds', level = 'AiPlayerbot.CoaWorld.LfgBotLevelWindow';
+  fs.appendFileSync(path.join(root, 'CoA-Bots', 'Core', 'configs', 'modules', file), `${key} = "CoA Guild"\n${level} = 0\n`);
+  const typed = 'My Guild, Kel\'Thuzad\'s Own';
+  await realms.saveSettings(root, 'living', [{ file, key, value: typed }, { file, key: level, value: '-1' }]);
+  await assert.rejects(realms.saveSettings(root, 'living', [{ file, key: level, value: '81' }]), /from -1 to 80/);
+  for (let start = 0; start < 2; start++) {
+    await realms.writeConfigs(root, 'living', saved);
+    const conf = path.join(dir, 'configs', 'modules', file);
+    assert.strictEqual(value(conf, key), `"${typed}"`);
+    assert.strictEqual(value(conf, level), '-1');
+  }
+});

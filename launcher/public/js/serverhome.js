@@ -216,6 +216,8 @@ function mapStepsView(check) {
   const d = check.data;
   const step = (n, id, name, value, extra = '') => `<li class="map-step ${MAP_STEP_LIGHT[value] || 'idle'}"><span class="map-step-num">${n}</span><div><b>${esc(name)}</b><small>${esc(t(`maps.${id}.${value}`, MAP_STEP_TEXT[id][value], { done: d.done, total: d.total, count: d.count, maps: d.missing, version: d.update, pct: d.pct, error: d.error ? mmapsReason(d.error) : '' }))}</small>${extra}</div></li>`;
   const bar = d.nav === 'running' ? `<div class="progress"><span data-pct="${d.pct}"></span></div>` : '';
+  // The game is newer than the data of the server: what a player sees of it in game (a real case, 20/12).
+  const talents = d.game === 'changed' ? `<small class="map-step-how">${esc(t('maps.talents', 'Talents refused in game ("Spec 60 is not valid for your custom class")? This update fixes it.'))}</small>` : '';
   const how = `<small class="map-step-how">${esc(t('maps.navHow', 'Downloaded when ours match your game, built on this PC otherwise.'))}</small>`;
   const label = d.todo.includes('data') ? t('maps.updateAll', 'Update (steps 2 and 3)') : t('maps.updateNav', 'Update the navigation (step 3)');
   const button = check.action ? `<button class="button primary small" data-action="maps-update-all">${icon('refresh')}${esc(label)}</button>` : '';
@@ -225,7 +227,7 @@ function mapStepsView(check) {
     !d.busy && d.data === 'ok' && d.nav !== 'todo' ? `<button class="button ghost small subtle" data-action="mmaps-rebuild" title="${esc(t('maps.rebuildHint', 'Bots walking through walls, stuck or going in straight lines: every map is built again (about an hour, in the background).'))}">${esc(t('maps.rebuild', 'Rebuild all the navigation'))}</button>` : '',
   ].join('');
   return `<div class="check maps-steps ${check.state}"><span class="check-light"></span><div><strong>${esc(t('maps.title', 'Maps of the game and navigation of the bots'))}</strong><small>${esc(t('maps.lead', 'The server takes the data of its maps (terrain, buildings) from your game; the navigation of the bots is then computed from those data. Each step needs the one before it.'))}</small>
-    <ol class="map-steps">${step(1, 'game', t('maps.game', 'Your game'), d.game)}${step(2, 'data', t('maps.data', 'Data of the server (tables, terrain, buildings)'), d.data)}${step(3, 'nav', t('maps.nav', 'Navigation of the bots'), d.nav === 'missing' && d.count === 1 ? 'missing1' : d.nav, bar + how)}</ol>
+    <ol class="map-steps">${step(1, 'game', t('maps.game', 'Your game'), d.game)}${step(2, 'data', t('maps.data', 'Data of the server (tables, terrain, buildings)'), d.data, talents)}${step(3, 'nav', t('maps.nav', 'Navigation of the bots'), d.nav === 'missing' && d.count === 1 ? 'missing1' : d.nav, bar + how)}</ol>
     ${button || links ? `<div class="button-row">${button}${links}</div>` : ''}</div></div>`;
 }
 

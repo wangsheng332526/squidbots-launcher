@@ -313,3 +313,27 @@ test('the aura interval of unseen bots (3.5.2): only values the core accepts, re
   assert.equal(CATALOG.settings.find(item => item.key === 'Aura.OwnerFastPath').when, 'restart');
   assert.ok(setting.choices.every(({ value }) => value === '0' || (Number(value) >= 500 && Number(value) <= 5000)));
 });
+
+test('the settings of CoA Bots 3.6.1: shown only when the installed bots know them, the player\'s names kept as typed', async () => {
+  const root = await tempDir();
+  await fsp.cp(FIXTURE, root, { recursive: true });
+  const bots = path.join(root, 'CoA-Bots', 'Core', 'configs', 'modules', 'playerbots.conf');
+  const guilds = 'AiPlayerbot.CoaWorld.SimExcludeGuilds', names = 'AiPlayerbot.CoaWorld.SimExcludeBots', level = 'AiPlayerbot.CoaWorld.LfgBotLevelWindow';
+  const config = new ServerConfig(root);
+  const shown = async () => Object.fromEntries((await config.overview()).settings.filter(item => [guilds, names, level].includes(item.key)).map(item => [item.key, item.value]));
+  // Bots older than 3.6.1 would ignore them: not shown.
+  assert.deepEqual(await shown(), {});
+  await fsp.appendFile(`${bots}.dist`, `\n${level} = 0\n${guilds} = ""\n${names} = ""\n`);
+  assert.deepEqual(await shown(), { [guilds]: '', [names]: '', [level]: '0' });
+  // Spaces and apostrophes of a guild name are kept.
+  const typed = 'My Guild, Kel\'Thuzad\'s Own';
+  await config.save([{ file: 'playerbots.conf', key: guilds, value: typed }, { file: 'playerbots.conf', key: level, value: '-1' }]);
+  const text = await fsp.readFile(bots, 'utf8');
+  assert.ok(text.includes(`${guilds} = "${typed}"`));
+  assert.match(text, /^AiPlayerbot\.CoaWorld\.LfgBotLevelWindow = -1\r?$/m);
+  assert.deepEqual(await shown(), { [guilds]: typed, [names]: '', [level]: '-1' });
+  await assert.rejects(config.save([{ file: 'playerbots.conf', key: level, value: '81' }]), /from -1 to 80/);
+  await assert.rejects(config.save([{ file: 'playerbots.conf', key: level, value: '-2' }]), /from -1 to 80/);
+  // No ready-made set of values ever touches the player's lists.
+  for (const pack of CATALOG.packs) assert.ok(!Object.hasOwn(pack.changes, guilds) && !Object.hasOwn(pack.changes, names), pack.id);
+});

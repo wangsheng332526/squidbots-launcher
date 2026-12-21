@@ -1518,6 +1518,7 @@
   "maps.game.kept": "Fichiers modifiés que vous avez choisi de garder : les données du serveur ne leur correspondent pas.",
   "maps.data.ok": "À jour.",
   "maps.data.todo": "À reprendre de votre jeu (environ 30 minutes ; le serveur est d'abord arrêté, vos personnages et vos bots restent).",
+  "maps.talents": "Talents refusés en jeu (« Spec 60 is not valid for your custom class ») ? Cette mise à jour règle le problème.",
   "maps.data.running": "En cours d'extraction depuis votre jeu… (progression sur l'accueil)",
   "maps.nav.ok": "{done} cartes sur {total}.",
   "maps.nav.missing": "{count} nouvelles cartes sans navigation ({maps}) : les bots y marchent en ligne droite.",

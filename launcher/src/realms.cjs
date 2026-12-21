@@ -586,6 +586,8 @@ async function saveSettings(root, key, changes, { index = null } = {}) {
     const text = String(change.value ?? '').trim();
     const problem = validate(setting.kind || 'text', text, setting.choices);
     if (problem) { errors[setting.key] = problem; continue; }
+    // The same bounds as on CoA's page.
+    if (setting.living && ['int', 'float'].includes(setting.kind) && ((setting.min !== undefined && Number(text) < setting.min) || (setting.max !== undefined && Number(text) > setting.max))) { errors[setting.key] = `Expected a value from ${setting.min ?? '…'} to ${setting.max ?? '…'}.`; continue; }
     own[setting.file] = { ...own[setting.file], [setting.key]: setting.kind === 'quoted' ? `"${text}"` : text };
   }
   if (Object.keys(errors).length) throw Object.assign(new Error(`Some values were refused: ${Object.entries(errors).map(([k, m]) => `${k}: ${m}`).join(' ')}`), { fields: errors });

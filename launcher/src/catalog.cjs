@@ -85,6 +85,8 @@ function build(base = BASE, living = LIVING) {
     if (option.type === 'choice') setting.choices = option.choices.map(choice => ({ value: String(choice.value), label: text(choice.label) }));
     for (const field of ['onlyWhen', 'idleWhen']) if (option[field] !== undefined) setting[field] = option[field];
     if (option.classic === false) setting.notClassic = true;
+    // needsDist: shown only when the installed .dist of its file knows the key (a CoA Bots too old would ignore it).
+    if (option.needsDist === true) setting.needsDist = true;
     // hidden: checked and kept in the manifest, not shown to the players yet (a feature waiting for a decision).
     if (option.hidden === true) { hiddenSettings.push(setting); continue; }
     settings.push(setting);

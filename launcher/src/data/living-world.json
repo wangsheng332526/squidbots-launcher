@@ -1491,6 +1491,50 @@
   },
   {
    "file": "playerbots.conf",
+   "group": "lw-population",
+   "when": "reload",
+   "key": "AiPlayerbot.CoaWorld.SimExcludeGuilds",
+   "type": "text",
+   "default": "",
+   "classic": false,
+   "needsDist": true,
+   "label": {
+    "en": "Guilds kept out of simulated raids and dungeons",
+    "fr": "Guildes tenues hors des raids et donjons simulés",
+    "ru": "Гильдии, не участвующие в симуляции рейдов и подземелий",
+    "zh": "不参加模拟团队副本和地下城的公会"
+   },
+   "help": {
+    "en": "Guild names separated by commas, for example: My Guild, Kel'Thuzad's Own. Their bots can still raid and run dungeons with you. Empty: none.",
+    "fr": "Noms de guildes séparés par des virgules, par exemple : My Guild, Kel'Thuzad's Own. Leurs bots peuvent toujours faire des raids et des donjons avec vous. Vide : aucune.",
+    "ru": "Названия гильдий через запятую, например: My Guild, Kel'Thuzad's Own. Их боты по-прежнему могут ходить в рейды и подземелья с вами. Пусто: ни одной.",
+    "zh": "公会名称，用逗号分隔，例如：My Guild, Kel'Thuzad's Own。它们的机器人仍可与您一起进行团队副本和地下城。留空：无。"
+   }
+  },
+  {
+   "file": "playerbots.conf",
+   "group": "lw-population",
+   "when": "reload",
+   "key": "AiPlayerbot.CoaWorld.SimExcludeBots",
+   "type": "text",
+   "default": "",
+   "classic": false,
+   "needsDist": true,
+   "label": {
+    "en": "Bots kept out of simulated raids and dungeons",
+    "fr": "Bots tenus hors des raids et donjons simulés",
+    "ru": "Боты, не участвующие в симуляции рейдов и подземелий",
+    "zh": "不参加模拟团队副本和地下城的机器人"
+   },
+   "help": {
+    "en": "Character names separated by commas. These bots can still raid and run dungeons with you. Empty: none.",
+    "fr": "Noms de personnages séparés par des virgules. Ces bots peuvent toujours faire des raids et des donjons avec vous. Vide : aucun.",
+    "ru": "Имена персонажей через запятую. Эти боты по-прежнему могут ходить в рейды и подземелья с вами. Пусто: ни одного.",
+    "zh": "角色名称，用逗号分隔。这些机器人仍可与您一起进行团队副本和地下城。留空：无。"
+   }
+  },
+  {
+   "file": "playerbots.conf",
    "when": "reload",
    "group": "lw-population",
    "key": "AiPlayerbot.CoaWorld.Recovery.Enable",
@@ -4796,6 +4840,29 @@
     "fr": "Un bot aléatoire que vous invitez vous-même et qui empêcherait votre groupe d'utiliser la Recherche de donjon (moins de niveau 15, ou sous votre niveau au niveau maximum) est d'abord mis à votre niveau ; là où les bots gardent leur niveau, il refuse et dit pourquoi. Vos propres personnages ne sont jamais modifiés.",
     "ru": "Случайный бот, которого вы приглашаете сами и который не позволил бы вашей группе пользоваться поиском подземелий (ниже 15-го уровня или ниже вашего уровня на максимальном), сначала получает ваш уровень; там, где боты сохраняют свой уровень, он отказывается и объясняет почему. Ваши собственные персонажи никогда не изменяются.",
     "zh": "你亲手邀请的随机机器人如果会让你的队伍无法使用地下城查找器（低于 15 级，或在满级时低于你的等级），会先被提升到你的等级；在机器人保持自身等级的地方，它会拒绝并说明原因。你自己的角色永远不会被改动。"
+   }
+  },
+  {
+   "file": "playerbots.conf",
+   "group": "lw-social",
+   "when": "reload",
+   "key": "AiPlayerbot.CoaWorld.LfgBotLevelWindow",
+   "type": "int",
+   "default": 0,
+   "min": -1,
+   "max": 80,
+   "needsDist": true,
+   "label": {
+    "en": "Dungeon Finder: how close to your level the bots that join are",
+    "fr": "Recherche de donjon : écart de niveau des bots qui vous rejoignent",
+    "ru": "Поиск подземелий: насколько близки к вашему уровню боты",
+    "zh": "地下城查找器：加入的机器人与您的等级差距"
+   },
+   "help": {
+    "en": "0: as before (within 2 levels, then 5 after 2 minutes). 1 to 80: that many levels from the start. -1: any level the dungeon takes.",
+    "fr": "0 : comme avant (2 niveaux d'écart, puis 5 après 2 minutes). 1 à 80 : cet écart dès le départ. -1 : tout niveau que le donjon accepte.",
+    "ru": "0: как раньше (в пределах 2 уровней, через 2 минуты — 5). От 1 до 80: столько уровней с самого начала. -1: любой уровень, допустимый в подземелье.",
+    "zh": "0：与以前相同（相差 2 级以内，2 分钟后放宽到 5 级）。1 到 80：从一开始就允许相差这么多级。-1：地下城允许的任何等级。"
    }
   },
   {
