@@ -1009,3 +1009,45 @@ test('a realm\'s own values: keys of its files on its page, its own list, and ba
   assert.strictEqual(value(realmConf, 'CoA.Other.Raw'), '15');
   assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'))['coa.conf']?.['CoA.Other.Raw'], undefined);
 });
+
+// User 21/12 (« Et ça pour chaque type de realm »): the same on every realm type the launcher makes, its imposed keys locked.
+for (const key of Object.keys(realms.MODES)) {
+  test(`${key}: keys of its files on its page, its own list, back to CoA, its imposed keys locked`, async () => {
+    const root = repack();
+    const dir = realmFolder(root, key, { id: realms.MODES[key].id });
+    const saved = JSON.parse(fs.readFileSync(path.join(dir, 'realm.json'), 'utf8'));
+    fs.appendFileSync(path.join(root, 'CoA-Bots', 'Core', 'configs', 'modules', 'playerbots.conf'), 'AiPlayerbot.RandomBotGuildCount = 20\n');
+    await realms.writeConfigs(root, key, saved);
+    const lock = await realms.imposedNow(root, key, saved);
+    // One key the mode imposes, present in CoA's files (written there if needed), and one free key.
+    const [lockFile, lockKeys] = Object.entries(realms.MODES[key].keys).find(([file]) => file !== 'mod_dungeon_clear.conf');
+    const lockKey = Object.keys(lockKeys)[0];
+    const coaFile = path.join(root, 'CoA-Bots', 'Core', 'configs', lockFile === 'worldserver.conf' ? '' : 'modules', lockFile);
+    if (!new RegExp(`^${lockKey.replace(/\./g, '\\.')}\\s*=`, 'm').test(fs.readFileSync(coaFile, 'utf8').toString())) fs.appendFileSync(coaFile, `${lockKey} = 0\n`);
+    const index = [
+      { file: 'playerbots.conf', key: 'AiPlayerbot.RandomBotGuildCount', value: '20', kind: 'int', locked: '' },
+      { file: lockFile, key: lockKey, value: '0', kind: 'text', locked: '' },
+      { file: 'worldserver.conf', key: 'WorldServerPort', value: '8085', kind: 'int', locked: '' },
+    ];
+    const found = await realms.indexOf(root, key, index);
+    const imposedRow = found.find(entry => entry.key === lockKey);
+    assert.strictEqual(imposedRow.origin, 'mode', `${lockKey} shown locked`);
+    assert.strictEqual(imposedRow.value.replace(/^"(.*)"$/, "$1"), String(lock[lockFile][lockKey]).replace(/^"(.*)"$/, "$1"));
+    assert.strictEqual(found.find(entry => entry.key === 'WorldServerPort').origin, 'mode', 'its own port is locked');
+    await assert.rejects(realms.saveSettings(root, key, [{ file: lockFile, key: lockKey, value: '1' }], { index: found }), /game mode/);
+    // A free key: its own value, in its list, then back to CoA's in one click.
+    assert.strictEqual(found.find(entry => entry.key === 'AiPlayerbot.RandomBotGuildCount').origin, 'coa');
+    await realms.saveSettings(root, key, [{ file: 'playerbots.conf', key: 'AiPlayerbot.RandomBotGuildCount', value: '23' }], { index: found });
+    await realms.writeConfigs(root, key, saved);
+    const realmBots = path.join(dir, 'configs', 'modules', 'playerbots.conf');
+    assert.strictEqual(value(realmBots, 'AiPlayerbot.RandomBotGuildCount'), '23');
+    const ownNow = JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'));
+    const list = await realms.ownList(root, key, ownNow, lock);
+    assert.deepStrictEqual(list.find(item => item.key === 'AiPlayerbot.RandomBotGuildCount'), { file: 'playerbots.conf', key: 'AiPlayerbot.RandomBotGuildCount', value: '23', coaValue: '20' });
+    assert.ok(!list.some(item => lock[item.file]?.[item.key] !== undefined), 'an imposed key is never in the list');
+    await realms.saveSettings(root, key, [{ file: 'playerbots.conf', key: 'AiPlayerbot.RandomBotGuildCount', reset: true }]);
+    await realms.writeConfigs(root, key, saved);
+    assert.strictEqual(value(realmBots, 'AiPlayerbot.RandomBotGuildCount'), '20');
+    assert.strictEqual(value(path.join(dir, 'configs', lockFile === 'worldserver.conf' ? '' : 'modules', lockFile), lockKey), String(lock[lockFile][lockKey]));
+  });
+}
