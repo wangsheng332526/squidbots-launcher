@@ -518,11 +518,56 @@ async function settingsOf(root, key, overview) {
     const value = [lock, own].map(source => Object.values(source).find(file => file?.[name] !== undefined)?.[name]).find(found => found !== undefined);
     if (value !== undefined) masters[name] = String(value).replace(/^"|"$/g, '');
   }
-  return { ...overview, settings, masters, realm: { key, id: saved.id, name: saved.name } };
+  return { ...overview, settings, masters, own: await ownList(root, key, own, lock), realm: { key, id: saved.id, name: saved.name } };
+}
+
+// Keys the launcher writes in a realm's files at every start, besides those of its mode: never the player's.
+const LAUNCHER_KEYS = { 'worldserver.conf': ['CharacterDatabaseInfo', 'LogsDir'], 'playerbots.conf': ['PlayerbotsDatabaseInfo'], 'mod_ale.conf': ['ALE.ScriptPath'] };
+const unquoted = value => String(value ?? '').replace(/^"(.*)"$/, '$1');
+
+// The search of a realm's settings page (0.6.4, user 21/12: « le plus simple possible et le plus lisible possible »):
+// every key of the files the realm copies from CoA (CoA-Bots\Core\configs), with the realm's value and where it comes
+// from, as the explained settings. index: the keys of CoA's files with their descriptions (server-config index()).
+async function indexOf(root, key, index) {
+  const saved = await realmFile(root, key);
+  if (!saved) throw new Error('Create the realm first.');
+  const base = await confsOf(BOTS_CONFIGS(root));
+  const own = await ownSettings(root, key);
+  const lock = await imposedNow(root, key, saved);
+  const out = [];
+  for (const entry of index || []) {
+    const coa = base[entry.file]?.[entry.key];
+    if (coa === undefined) continue;
+    const shown = value => (entry.kind === 'quoted' ? unquoted(value) : String(value));
+    const coaValue = entry.locked === 'secret' ? '' : shown(coa);
+    if (entry.locked) { out.push({ ...entry, value: coaValue }); continue; }
+    if (LAUNCHER_KEYS[entry.file]?.includes(entry.key)) { out.push({ ...entry, value: coaValue, locked: 'launcher' }); continue; }
+    const locked = lock[entry.file]?.[entry.key];
+    if (locked !== undefined) { out.push({ ...entry, coaValue, value: shown(locked), origin: 'mode' }); continue; }
+    const mine = own[entry.file]?.[entry.key];
+    out.push(mine !== undefined ? { ...entry, coaValue, value: shown(mine), origin: 'own' } : { ...entry, coaValue, value: coaValue, origin: 'coa' });
+  }
+  return out;
+}
+
+// The realm's own values, in one short list (0.6.4): set on its page or changed by hand in its files, with CoA's value
+// beside (null: CoA's files do not have that key). A value its mode imposes is not listed (the mode wins).
+async function ownList(root, key, own, lock) {
+  const base = await confsOf(BOTS_CONFIGS(root));
+  const list = [];
+  for (const [file, keys] of Object.entries(own || {})) {
+    for (const [name, value] of Object.entries(keys || {})) {
+      if (lock[file]?.[name] !== undefined || LAUNCHER_KEYS[file]?.includes(name)) continue;
+      const coa = base[file]?.[name];
+      list.push({ file, key: name, value: unquoted(value), coaValue: coa === undefined ? null : unquoted(coa) });
+    }
+  }
+  return list;
 }
 
 // changes: [{ file, key, value }] or { file, key, reset: true } to follow CoA again. Saved only if all are valid.
-async function saveSettings(root, key, changes) {
+// index: the realm's keys of its .conf files (indexOf), for the keys the settings page does not explain.
+async function saveSettings(root, key, changes, { index = null } = {}) {
   const saved = await realmFile(root, key);
   if (!saved) throw new Error('Create the realm first.');
   if (!Array.isArray(changes) || !changes.length || changes.length > 200) throw new Error('Nothing to save.');
@@ -531,9 +576,13 @@ async function saveSettings(root, key, changes) {
   const errors = {};
   for (const change of changes) {
     if (lock[change?.file]?.[change?.key] !== undefined) { errors[change.key] = 'Set by the game mode of this realm.'; continue; }
-    const setting = CATALOG.settings.find(item => item.file === change?.file && item.key === change?.key);
-    if (!setting) { errors[change?.key || '?'] = 'Unknown setting.'; continue; }
-    if (change.reset) { if (own[setting.file]) delete own[setting.file][setting.key]; continue; }
+    // Back to CoA's value: any value of the realm's own list, a key of its files changed by hand included.
+    if (change?.reset) { if (own[change.file]?.[change.key] !== undefined) delete own[change.file][change.key]; else if (!own[change?.file]) errors[change?.key || '?'] = 'Unknown setting.'; continue; }
+    // A key of the settings page, or (0.6.4) any key of the realm's .conf files the search shows (its index): the
+    // database credentials, the keys the repack or the launcher write again are refused.
+    const entry = CATALOG.settings.find(item => item.file === change?.file && item.key === change?.key) ? null : index?.find(item => item.file === change?.file && item.key === change?.key);
+    const setting = CATALOG.settings.find(item => item.file === change?.file && item.key === change?.key) || (entry && !entry.locked ? { file: entry.file, key: entry.key, kind: ['bool', 'int', 'float', 'ids', 'quoted', 'text'].includes(entry.kind) ? entry.kind : 'text' } : null);
+    if (!setting) { errors[change?.key || '?'] = entry?.locked ? 'This value is written by the launcher or the repack.' : 'Unknown setting.'; continue; }
     const text = String(change.value ?? '').trim();
     const problem = validate(setting.kind || 'text', text, setting.choices);
     if (problem) { errors[setting.key] = problem; continue; }
@@ -1520,4 +1569,4 @@ async function restoreCoaState(root, backupName) {
 const PURPOSE_MS = 5 * 60 * 1000;
 function endedOnPurpose(now, ...times) { return times.some(at => at && now - at < PURPOSE_MS); }
 
-module.exports = { configsFolder, takeHandEdits, confPairs, CONFIGS_REF, restoreCoaState, endedOnPurpose, followed, RESETTABLE, coaPreview, resetCoa, COA_BOT_STATE, sellerOf, sameRealmName, worldPreview, backupRealm, resetWorld, realmBackups, restoreRealm, auctionPurgeSql, changedCount, imposedNow, lastWorldExit, endKind, logTail, realmEnd, stoppedOnPurpose, setPinner, livingOwn, clearOffline, setRealmName, ahbotSettingsOf, setAhbotSettingsOf, onlineRunning, shippedTables, syncShippedTables, MODES, queueMarked, memoryFor, neededMb, botsOnline, setDisabled, versionReady, modulesOf, setModule, coaAutostart, setCoaAutostart, skipCoaAtStart, anotherStarting, worldsRunning, realmPids, halted, stopTiming: timing, refreshBotConfigs, status, create, start, stop, stopAll, stopServer, startMarked, setOptions, settingsOf, saveSettings, purgeBots, writeConfigs, setKey };
+module.exports = { indexOf, ownList, LAUNCHER_KEYS, configsFolder, takeHandEdits, confPairs, CONFIGS_REF, restoreCoaState, endedOnPurpose, followed, RESETTABLE, coaPreview, resetCoa, COA_BOT_STATE, sellerOf, sameRealmName, worldPreview, backupRealm, resetWorld, realmBackups, restoreRealm, auctionPurgeSql, changedCount, imposedNow, lastWorldExit, endKind, logTail, realmEnd, stoppedOnPurpose, setPinner, livingOwn, clearOffline, setRealmName, ahbotSettingsOf, setAhbotSettingsOf, onlineRunning, shippedTables, syncShippedTables, MODES, queueMarked, memoryFor, neededMb, botsOnline, setDisabled, versionReady, modulesOf, setModule, coaAutostart, setCoaAutostart, skipCoaAtStart, anotherStarting, worldsRunning, realmPids, halted, stopTiming: timing, refreshBotConfigs, status, create, start, stop, stopAll, stopServer, startMarked, setOptions, settingsOf, saveSettings, purgeBots, writeConfigs, setKey };

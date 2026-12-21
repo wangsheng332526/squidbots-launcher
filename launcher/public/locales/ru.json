@@ -1220,8 +1220,8 @@
   "realms.started": "{name} работает.",
   "realms.stopped2": "{name} остановлен.",
   "realms.saveFirst": "Сначала сохраните или отмените изменения.",
-  "realms.confRealm": "Значения «Как в CoA» следуют Conquest of Azeroth. Измените одно — и оно станет своим для этого мира; замок отмечает правила его режима игры.",
-  "realms.confCoa": "Эти значения действуют и в других мирах, кроме тех, что мир меняет для себя.",
+  "realms.confRealmShort": "Значения с пометкой «Как в CoA» следуют за Conquest of Azeroth. Измените одно здесь — и только этот мир его сохранит.",
+  "realms.confCoaShort": "Эти значения действуют во всех мирах, кроме тех, что мир оставил себе.",
   "realms.fromRules": "Заблокировано правилами {realm}",
   "realms.fromRulesHint": "Этот мир не может это изменить: значение задано его правилами. Это не настройка вкладки «Модули».",
   "realms.fromRealm": "Только для этого мира",
@@ -2098,5 +2098,9 @@
   "err:An account with this name already exists.": "Учётная запись с таким именем уже существует.",
   "err:No account with this name.": "Нет учётной записи с таким именем.",
   "err:Account names use 3-17 letters or digits; passwords 6-16 characters without spaces.": "Имя: 3–17 букв или цифр; пароль: 6–16 символов без пробелов.",
-  "accounts.apply": "Применить"
+  "accounts.apply": "Применить",
+  "conf.lockedLauncher": "Записывается лаунчером для этого мира.",
+  "realms.ownTab": "Только для этого мира",
+  "realms.ownRemove": "Убрать",
+  "realms.ownLead": "То, что этот мир оставляет себе, — заданное здесь или в его файлах. Всё остальное следует за Conquest of Azeroth."
 }

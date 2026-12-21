@@ -2006,13 +2006,14 @@ function registerIpc() {
   handle('srvconf:overview', async realm => { const overview = await serverTools().config.overview(); const memory = { totalMb: Math.round(os.totalmem() / 1048576), freeMb: Math.round(os.freemem() / 1048576) }; return { ...(realmKey(realm) ? await realms.settingsOf(serverPath(), realmKey(realm), overview) : overview), memory }; });
   handle('srvconf:save', async (changes, realm) => {
     if (!Array.isArray(changes)) throw new Error('Nothing to save.');
-    if (realmKey(realm)) return realms.saveSettings(serverPath(), realmKey(realm), changes.slice(0, 200).map(change => ({ file: text(change?.file, 80), key: text(change?.key, 100), value: text(change?.value, 400), reset: change?.reset === true })));
+    if (realmKey(realm)) return realms.saveSettings(serverPath(), realmKey(realm), changes.slice(0, 200).map(change => ({ file: text(change?.file, 80), key: text(change?.key, 100), value: text(change?.value, 400), reset: change?.reset === true })), { index: await realms.indexOf(serverPath(), realmKey(realm), await serverTools().config.index()) });
     return serverTools().config.save(changes.slice(0, 500).map(change => ({ file: text(change?.file, 80), key: text(change?.key, 100), value: text(change?.value, 400), kind: text(change?.kind, 10) })));
   });
   handle('srvconf:packRemember', (id, previous, realm) => serverTools().config.rememberPack(realmKey(realm) || 'coa', text(id, 40), Array.isArray(previous) ? previous.slice(0, 200) : []));
   handle('srvconf:packForget', realm => serverTools().config.forgetPack(realmKey(realm) || 'coa'));
   handle('srvconf:backups', () => serverTools().config.backups());
-  handle('srvconf:index', () => serverTools().config.index());
+  // A realm's page searches the keys of its own files, with its values (0.6.4).
+  handle('srvconf:index', async realm => { const index = await serverTools().config.index(); return realmKey(realm) ? realms.indexOf(serverPath(), realmKey(realm), index) : index; });
   // A profile: the player's own values in a file, to keep, share or put on another server.
   handle('srvconf:exportProfile', async () => {
     requireServer();

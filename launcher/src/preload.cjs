@@ -197,7 +197,7 @@ contextBridge.exposeInMainWorld('launcher', Object.freeze({
   rememberPack: (id, previous, realm) => call('srvconf:packRemember', id, previous, realm || ''),
   forgetPack: realm => call('srvconf:packForget', realm || ''),
   serverSettingsBackups: () => call('srvconf:backups'),
-  serverSettingsIndex: () => call('srvconf:index'),
+  serverSettingsIndex: realm => call('srvconf:index', realm || ''),
   exportProfile: () => call('srvconf:exportProfile'),
   importProfile: () => call('srvconf:importProfile'),
   restoreServerSettings: id => call('srvconf:restore', id),

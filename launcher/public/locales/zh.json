@@ -951,8 +951,8 @@
   "realms.botsHint": "当前游戏中的机器人数 / 此国度设定的数量。",
   "realms.botsSoon": "暂无机器人：将在后续版本中加入。",
   "realms.coaText": "经典国度：Conquest of Azeroth 的职业，你现有的角色和机器人。",
-  "realms.confCoa": "这些值也适用于其他国度，各国度自行修改的项除外。",
-  "realms.confRealm": "标为“同 CoA”的值沿用 Conquest of Azeroth。修改后即成为此国度自己的值；锁形图标表示其游戏模式的规则。",
+  "realms.confCoaShort": "这些值适用于所有国度，除了某个国度自己保留的值。",
+  "realms.confRealmShort": "标记为“同 CoA”的值跟随 Conquest of Azeroth。在这里修改后，只有这个国度保留它。",
   "realms.console": "控制台",
   "realms.consoleOn": "命令只发送到此国度。",
   "realms.create": "创建此国度",
@@ -2104,5 +2104,9 @@
   "err:An account with this name already exists.": "已存在同名账号。",
   "err:No account with this name.": "没有此名称的账号。",
   "err:Account names use 3-17 letters or digits; passwords 6-16 characters without spaces.": "账号名为 3–17 个字母或数字；密码为 6–16 个字符，不含空格。",
-  "accounts.apply": "应用"
+  "accounts.apply": "应用",
+  "conf.lockedLauncher": "由启动器为此国度写入。",
+  "realms.ownTab": "仅此国度",
+  "realms.ownRemove": "移除",
+  "realms.ownLead": "此国度自己保留的值（在这里或其文件中设置）。其余一切跟随 Conquest of Azeroth。"
 }

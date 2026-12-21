@@ -946,3 +946,66 @@ test('a Living realm with Dungeon Clear on (it follows CoA) keeps it on after th
   const own = JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'));
   assert.strictEqual(own['mod_dungeon_clear.conf']?.['DungeonClear.Enable'], undefined);
 });
+
+// 0.6.4 (user 21/12: « le plus simple possible et le plus lisible possible »): a realm's page searches the keys of its
+// files with its values, changes them as its own, lists its own values and puts one back to CoA's in one click.
+test('a realm\'s own values: keys of its files on its page, its own list, and back to CoA in one click (A-B-C-D)', async () => {
+  const root = repack();
+  const dir = realmFolder(root, 'reborn');
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, 'realm.json'), 'utf8'));
+  const coaConf = path.join(root, 'CoA-Bots', 'Core', 'configs', 'modules', 'coa.conf');
+  const realmConf = path.join(dir, 'configs', 'modules', 'coa.conf');
+  const setCoa = (k, v) => fs.writeFileSync(coaConf, fs.readFileSync(coaConf, 'utf8').replace(new RegExp(`^${k.replace(/\./g, '\\.')}.*$`, 'm'), `${k} = ${v}`));
+  fs.appendFileSync(coaConf, 'CoA.CreatureScaling.World.Health = 1.0\nCoA.Other.Raw = 5\n');
+  const index = [
+    { file: 'coa.conf', key: 'CoA.Other.Raw', value: '5', kind: 'int', locked: '' },
+    { file: 'coa.conf', key: 'CoA.ClassModel', value: 'coa', kind: 'quoted', locked: '' },
+    { file: 'worldserver.conf', key: 'LogsDir', value: 'C:/x/Core/Logs', kind: 'quoted', locked: '' },
+    { file: 'worldserver.conf', key: 'CharacterDatabaseInfo', value: '', kind: 'quoted', locked: 'secret' },
+    { file: 'authserver.conf', key: 'LoginDatabaseInfo', value: '', kind: 'quoted', locked: 'secret' },
+  ];
+  await realms.writeConfigs(root, 'reborn', saved);
+  // A: a key changed on CoA's page reaches the realm.
+  setCoa('CoA.Other.Raw', '7');
+  await realms.writeConfigs(root, 'reborn', saved);
+  assert.strictEqual(value(realmConf, 'CoA.Other.Raw'), '7');
+  // B: changed by hand in the realm's file: its own value; C: CoA changes later, the realm keeps it.
+  fs.writeFileSync(realmConf, fs.readFileSync(realmConf, 'utf8').replace('CoA.Other.Raw = 7', 'CoA.Other.Raw = 9'));
+  await realms.writeConfigs(root, 'reborn', saved);
+  setCoa('CoA.Other.Raw', '11');
+  await realms.writeConfigs(root, 'reborn', saved);
+  assert.strictEqual(value(realmConf, 'CoA.Other.Raw'), '9');
+  // It shows on the realm's page: in the search (its value, CoA's beside) and in its own list.
+  const coaIndex = index.map(entry => (entry.key === 'CoA.Other.Raw' ? { ...entry, value: '11' } : entry));
+  const found = await realms.indexOf(root, 'reborn', coaIndex);
+  const raw = found.find(entry => entry.key === 'CoA.Other.Raw');
+  assert.deepStrictEqual([raw.value, raw.coaValue, raw.origin], ['9', '11', 'own']);
+  assert.strictEqual(found.find(entry => entry.key === 'CoA.ClassModel').origin, 'mode');
+  assert.strictEqual(found.find(entry => entry.key === 'LogsDir').locked, 'launcher');
+  assert.strictEqual(found.find(entry => entry.key === 'CharacterDatabaseInfo').locked, 'secret');
+  assert.ok(!found.some(entry => entry.file === 'authserver.conf'), 'a file the realm does not copy is not shown');
+  const own = await realms.ownList(root, 'reborn', JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8')), {});
+  assert.deepStrictEqual(own.find(item => item.key === 'CoA.Other.Raw'), { file: 'coa.conf', key: 'CoA.Other.Raw', value: '9', coaValue: '11' });
+  // D: an explained setting set on the realm's page stays when CoA changes (as before).
+  await realms.saveSettings(root, 'reborn', [{ file: 'coa.conf', key: 'CoA.CreatureScaling.World.Health', value: '2' }]);
+  setCoa('CoA.CreatureScaling.World.Health', '3');
+  await realms.writeConfigs(root, 'reborn', saved);
+  assert.strictEqual(value(realmConf, 'CoA.CreatureScaling.World.Health'), '2');
+  // A key of the files changed on the realm's page: its own; the keys the launcher, the repack or the mode write: refused.
+  await realms.saveSettings(root, 'reborn', [{ file: 'coa.conf', key: 'CoA.Other.Raw', value: '13' }], { index: found });
+  await assert.rejects(realms.saveSettings(root, 'reborn', [{ file: 'worldserver.conf', key: 'LogsDir', value: '"D:/x"' }], { index: found }), /written by the launcher/);
+  await assert.rejects(realms.saveSettings(root, 'reborn', [{ file: 'coa.conf', key: 'CoA.ClassModel', value: 'coa' }], { index: found }), /game mode/);
+  await assert.rejects(realms.saveSettings(root, 'reborn', [{ file: 'coa.conf', key: 'CoA.Nothing', value: '1' }], { index: found }), /Unknown setting/);
+  await realms.writeConfigs(root, 'reborn', saved);
+  assert.strictEqual(value(realmConf, 'CoA.Other.Raw'), '13');
+  // Back to CoA's value in one click (the button of the list and of the row): it follows CoA again, now and later.
+  await realms.saveSettings(root, 'reborn', [{ file: 'coa.conf', key: 'CoA.Other.Raw', reset: true }, { file: 'coa.conf', key: 'CoA.CreatureScaling.World.Health', reset: true }]);
+  await realms.writeConfigs(root, 'reborn', saved);
+  assert.strictEqual(value(realmConf, 'CoA.Other.Raw'), '11');
+  assert.strictEqual(value(realmConf, 'CoA.CreatureScaling.World.Health'), '3');
+  setCoa('CoA.Other.Raw', '15');
+  const again = await realms.writeConfigs(root, 'reborn', saved);
+  assert.deepStrictEqual(again.taken, []);
+  assert.strictEqual(value(realmConf, 'CoA.Other.Raw'), '15');
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'))['coa.conf']?.['CoA.Other.Raw'], undefined);
+});

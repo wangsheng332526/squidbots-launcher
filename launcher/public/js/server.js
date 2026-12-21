@@ -687,13 +687,15 @@ function settingsView() {
   // Essentials (default): a few entries a player understands; Advanced shows every tab as before. A tab opened from
   // the Living world page stays open even when its entry is not in the column.
   const fresh = sinceList();
-  const tabs = [...(fresh.length ? [{ id: 'whats-new', icon: 'star', label: VIRTUAL_TABS['whats-new'].label() }] : []), ...(advanced ? allTabs : essentialTabs(allTabs))];
+  // On a realm's page, its own values in one list, first (0.6.4): only when it has some.
+  const front = [...(fresh.length ? [{ id: 'whats-new', icon: 'star', label: VIRTUAL_TABS['whats-new'].label() }] : []), ...(realmKey && ownShown(conf).length ? [{ id: 'realm-own', icon: 'key', label: VIRTUAL_TABS['realm-own'].label(), count: ownShown(conf).length }] : [])];
+  const tabs = [...front, ...(advanced ? allTabs : essentialTabs(allTabs))];
   if (!tabs.some(tab => tab.id === App.state.confGroup) && !(App.state.confGroup && allTabs.some(tab => tab.id === App.state.confGroup))) App.state.confGroup = tabs[0]?.id;
   const changedIn = id => conf.settings.filter(setting => setting.group === id && App.state.pending[pendingKey(setting.file, setting.key)] !== undefined).length;
-  const tabButton = tab => `<button class="conf-tab${App.state.confGroup === tab.id && !confSearching() ? ' active' : ''}" data-action="conf-group" data-id="${esc(tab.id)}">${icon(tab.icon)}<span>${esc(tab.label)}</span>${changedIn(tab.id) ? `<em>${changedIn(tab.id)}</em>` : ''}${(tab.id === 'presets' && isNew('wizard')) || (tab.id === 'damage' && isNew('damage')) || (tab.id === 'progression' && isNew('progression')) ? newDot() : ''}</button>`;
+  const tabButton = tab => `<button class="conf-tab${App.state.confGroup === tab.id && !confSearching() ? ' active' : ''}" data-action="conf-group" data-id="${esc(tab.id)}">${icon(tab.icon)}<span>${esc(tab.label)}</span>${changedIn(tab.id) ? `<em>${changedIn(tab.id)}</em>` : tab.count ? `<em class="muted-count">${tab.count}</em>` : ''}${(tab.id === 'presets' && isNew('wizard')) || (tab.id === 'damage' && isNew('damage')) || (tab.id === 'progression' && isNew('progression')) ? newDot() : ''}</button>`;
   // The tabs in sections (Start, Bots, World, Tools); a tab of no section goes at the end of the list.
   const placed = new Set((conf.sections || []).flatMap(section => section.groups));
-  const sections = advanced ? [...(fresh.length ? [{ label: '', tabs: [tabs[0]] }] : []), ...(conf.sections || []).map(section => ({ label: loc(section.label), tabs: section.groups.map(id => tabs.find(tab => tab.id === id)).filter(Boolean) })), { label: '', tabs: tabs.filter(tab => !placed.has(tab.id) && tab.id !== 'whats-new') }].filter(section => section.tabs.length) : [{ label: '', tabs }];
+  const sections = advanced ? [...(front.length ? [{ label: '', tabs: front }] : []), ...(conf.sections || []).map(section => ({ label: loc(section.label), tabs: section.groups.map(id => tabs.find(tab => tab.id === id)).filter(Boolean) })), { label: '', tabs: tabs.filter(tab => !placed.has(tab.id) && !front.includes(tab)) }].filter(section => section.tabs.length) : [{ label: '', tabs }];
   const switchAdvanced = `<label class="check conf-advanced"><input type="checkbox" data-setting="advancedSettings" data-page-setting="1" ${advanced ? 'checked' : ''}><span>${esc(t('conf.advanced', 'Advanced settings'))}</span></label>`;
   const nav = `<nav class="conf-nav" id="conf-nav">${sections.map(section => `${section.label ? `<div class="conf-section">${esc(section.label)}</div>` : ''}${section.tabs.map(tabButton).join('')}`).join('')}${switchAdvanced}</nav>`;
   // A card announced for later (soon) shows greyed out, next to the recipe it belongs to, and writes nothing.
@@ -705,8 +707,8 @@ function settingsView() {
   const key = realmKey || 'coa';
   const others = createdRealms().length > 1;
   const banner = !others ? '' : realmBanner(key, realmKey
-    ? t('realms.confRealm', 'Values marked "as CoA" follow Conquest of Azeroth. Change one and it becomes this realm\'s own; the lock marks the rules of its game mode.')
-    : t('realms.confCoa', 'These values are also those of the other realms, except the ones a realm changes for itself.'));
+    ? t('realms.confRealmShort', 'Values marked "As CoA" follow Conquest of Azeroth. Change one here and only this realm keeps it.')
+    : t('realms.confCoaShort', 'These values go to every realm, except the ones a realm keeps for itself.'));
   App.state.confBody = body;
   const search = `<div class="conf-search">${icon('search')}<input id="conf-search" type="search" spellcheck="false" autocomplete="off" value="${esc(App.state.confSearch || '')}" placeholder="${esc(t('conf.searchHint', 'Search a setting: a word, a name, or a key of the .conf files'))}"></div>`;
   return `${banner}${bar}${search}<div class="conf-layout">${nav}<div class="conf-pane" id="conf-pane">${confSearching() ? searchView() : body}</div></div>`;
@@ -861,8 +863,7 @@ function searchView() {
   let html = head(t('conf.searchExplained', 'Settings of the launcher'), explained.length);
   html += explained.length ? explained.map(setting => `<div class="search-where">${icon(groupOf(setting.group)?.icon || 'settings')}${esc(loc(groupOf(setting.group)?.label))}</div>${settingRow(setting)}`).join('')
     : `<p class="muted">${esc(t('conf.searchNoneExplained', 'No explained setting matches: look at the keys of the files below.'))}</p>`;
-  // A realm's page only changes its own values of the explained settings.
-  if (confRealm()) return html;
+  // A realm's page (0.6.4): the keys of its own files, with its values, changed here as its own.
   const index = App.state.confIndex;
   if (!index) { loadConfIndex(); return `${html}${head(t('conf.searchFiles', 'Every other key of the .conf files'), '…')}${skeleton(2)}`; }
   const curated = new Set(conf.settings.map(setting => `${setting.file}|${setting.key}`));
@@ -876,17 +877,18 @@ function searchView() {
 // A key of a .conf file without an explanation of ours: its description from the .dist, its default, and the value.
 function rawRow(entry) {
   const changed = App.state.pending[pendingKey(entry.file, entry.key)] !== undefined;
-  const locked = entry.locked ? `<small class="when">${icon('key')}${esc(entry.locked === 'secret' ? t('conf.lockedSecret', 'Database credentials: managed by the repack.') : t('conf.lockedRepack', 'Rewritten by the repack at every start.'))}</small>` : '';
+  const lockText = { secret: () => t('conf.lockedSecret', 'Database credentials: managed by the repack.'), launcher: () => t('conf.lockedLauncher', 'Written by the launcher for this realm.') }[entry.locked] || (() => t('conf.lockedRepack', 'Rewritten by the repack at every start.'));
+  const locked = entry.locked ? `<small class="when">${icon('key')}${esc(lockText())}</small>` : '';
   const def = entry.default !== null && entry.default !== undefined && String(entry.default) !== String(entry.value) ? `<small class="when">${esc(t('conf.searchDefault', 'Default: {value}', { value: entry.default }))}</small>` : '';
   const setting = { ...entry, value: entry.value };
   const input = entry.locked ? `<code>${esc(entry.locked === 'secret' ? '••••' : entry.value)}</code>` : control(setting);
-  return `<div class="conf-row raw${changed ? ' changed' : ''}"><div class="conf-label"><strong class="raw-key">${esc(entry.key)}</strong><span class="origin coa">${esc(entry.file)}</span>${entry.description ? `<p>${esc(entry.description)}</p>` : ''}${def}${locked}</div><div class="conf-control">${input}</div></div>`;
+  return `<div class="conf-row raw${changed ? ' changed' : ''}"><div class="conf-label"><strong class="raw-key">${esc(entry.key)}</strong><span class="origin coa">${esc(entry.file)}</span>${entry.origin ? originTag(entry) : ''}${entry.description ? `<p>${esc(entry.description)}</p>` : ''}${def}${locked}</div><div class="conf-control">${input}</div></div>`;
 }
 
 let confIndexLoading = null;
 function loadConfIndex() {
   if (confIndexLoading) return;
-  confIndexLoading = App.api.serverSettingsIndex().then(list => { App.state.confIndex = list; }).catch(() => { App.state.confIndex = []; })
+  confIndexLoading = App.api.serverSettingsIndex(confRealm()).then(list => { App.state.confIndex = list; }).catch(() => { App.state.confIndex = []; })
     .finally(() => { confIndexLoading = null; const pane = $('#conf-pane'); if (pane && confSearching()) pane.innerHTML = searchView(); });
 }
 
@@ -1456,7 +1458,7 @@ Object.assign(App.actions, {
 async function importProfileDialog() {
   const profile = await App.api.importProfile();
   if (!profile) return;
-  if (!App.state.confIndex) App.state.confIndex = await App.api.serverSettingsIndex();
+  if (!App.state.confIndex) App.state.confIndex = await App.api.serverSettingsIndex(confRealm());
   const index = App.state.confIndex;
   const conf = App.state.conf;
   const unquote = text => String(text).replace(/^"(.*)"$/, '$1');
@@ -1696,6 +1698,28 @@ function sincePill(setting) {
   const entry = (App.state.settingsSince || []).find(item => item.file === setting.file && item.key === setting.key);
   return entry ? `<span class="pill info since-pill" title="${esc(t('since.hint', 'Since your previous launcher ({version})', { version: App.state.settings?.previousVersion || '' }))}">${esc(sinceText({ ...entry, setting }))}</span>` : '';
 }
+// A realm's own values (0.6.4, user 21/12: « le plus simple possible et le plus lisible possible »): set on its page or
+// changed by hand in its files, each with CoA's value and one button to follow CoA again.
+// Only the values that differ from CoA's: one equal to it changes nothing the player can see (it shows again if CoA's
+// value changes later). A switch reads On / Off.
+const ownShown = conf => (conf.own || []).filter(item => item.value !== item.coaValue);
+const ownText = (setting, value) => (setting?.kind === 'bool' && ['0', '1'].includes(String(value)) ? (String(value) === '1' ? t('mind.on', 'On') : t('mind.off', 'Off')) : String(value));
+VIRTUAL_TABS['realm-own'] = {
+  icon: 'key', label: () => t('realms.ownTab', 'This realm only'),
+  view() {
+    const conf = App.state.conf;
+    const rows = ownShown(conf).map(item => {
+      const setting = conf.settings.find(one => one.file === item.file && one.key === item.key);
+      const name = setting ? loc(setting.label) : item.key;
+      const back = item.coaValue === null
+        ? `<button class="button ghost small" data-action="conf-reset" data-file="${esc(item.file)}" data-key="${esc(item.key)}">${icon('close')}${esc(t('realms.ownRemove', 'Remove'))}</button>`
+        : `<button class="button ghost small" data-action="conf-reset" data-file="${esc(item.file)}" data-key="${esc(item.key)}">${icon('refresh')}${esc(t('realms.backToCoa', 'As CoA ({value})', { value: ownText(setting, item.coaValue) }))}</button>`;
+      return `<div class="conf-row own-row"><div class="conf-label"><strong>${esc(name)}</strong><small class="own-key">${esc(setting ? `${item.key} · ${item.file}` : item.file)}</small></div><div class="conf-control own-value"><code>${esc(ownText(setting, item.value))}</code>${back}</div></div>`;
+    }).join('');
+    return `<p class="muted">${esc(t('realms.ownLead', 'What this realm keeps for itself, set here or in its files. Everything else follows Conquest of Azeroth.'))}</p>${rows}`;
+  },
+};
+
 VIRTUAL_TABS['whats-new'] = {
   icon: 'star', label: () => t('since.title', "What's new"),
   view() {

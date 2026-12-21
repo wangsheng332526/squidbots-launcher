@@ -1219,8 +1219,8 @@
   "realms.started": "{name} est en marche.",
   "realms.stopped2": "{name} est arrêté.",
   "realms.saveFirst": "Enregistrez ou annulez d'abord vos changements.",
-  "realms.confRealm": "Les valeurs « Comme CoA » suivent Conquest of Azeroth. Changez-en une et elle devient propre à ce royaume ; le cadenas marque les règles de son mode de jeu.",
-  "realms.confCoa": "Ces valeurs sont aussi celles des autres royaumes, sauf celles qu'un royaume change pour lui-même.",
+  "realms.confRealmShort": "Les valeurs marquées « Comme CoA » suivent Conquest of Azeroth. Changez-en une ici et seul ce royaume la garde.",
+  "realms.confCoaShort": "Ces valeurs vont à tous les royaumes, sauf celles qu'un royaume garde pour lui.",
   "realms.fromRules": "Verrouillé par les règles de {realm}",
   "realms.fromRulesHint": "Ce royaume ne peut pas le changer : ses règles fixent cette valeur. Ce n'est pas un choix de l'onglet Modules.",
   "realms.fromRealm": "Propre à ce royaume",
@@ -2104,5 +2104,9 @@
   "err:An account with this name already exists.": "Un compte porte déjà ce nom.",
   "err:No account with this name.": "Aucun compte ne porte ce nom.",
   "err:Account names use 3-17 letters or digits; passwords 6-16 characters without spaces.": "Le nom fait 3 à 17 lettres ou chiffres, le mot de passe 6 à 16 caractères sans espace.",
-  "accounts.apply": "Appliquer"
+  "accounts.apply": "Appliquer",
+  "conf.lockedLauncher": "Écrit par le launcher pour ce royaume.",
+  "realms.ownTab": "Propre à ce royaume",
+  "realms.ownRemove": "Retirer",
+  "realms.ownLead": "Ce que ce royaume garde pour lui, réglé ici ou dans ses fichiers. Tout le reste suit Conquest of Azeroth."
 }

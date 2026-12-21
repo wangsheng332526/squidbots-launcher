@@ -702,3 +702,8 @@ summary.damage-row::-webkit-details-marker { display: none; }
 .ga-said { font-weight: 600; }
 .ga-said.ok { color: var(--accent, #35d9c0); }
 .ga-said.bad { color: var(--bad); }
+/* A realm's own values (0.6.4): the value, then one button back to CoA's. */
+.conf-tab em.muted-count { background: transparent; color: var(--muted); border: 1px solid var(--line, rgba(255,255,255,.15)); }
+.own-row .own-value { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.own-row .own-value code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); max-width: 260px; overflow-wrap: anywhere; }
+.own-row .own-key { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
