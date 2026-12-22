@@ -40,6 +40,7 @@ if (open) { console.error(`REFUSED: a SquidBots launcher is running: ${open}`); 
 
 const PORT = 9342, PORT_AFTER = 9343, FEED = 8096, started = new Date();
 const step = (name, value = '') => console.log(new Date().toISOString().slice(11, 19), name, typeof value === 'string' ? value : JSON.stringify(value));
+// ProductVersion keeps only the numbers of a prerelease (0.6.4-test.1 is 0.6.4.0).
 const version = () => execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Item '${exe}').VersionInfo.ProductVersion`], { encoding: 'utf8' }).trim().replace(/^(\d+\.\d+\.\d+)\.0$/, '$1');
 const install = (program, ...more) => { const r = spawnSync(program, more, { stdio: 'inherit' }); if (r.status !== 0) throw new Error(`${path.basename(program)}: exit ${r.status}`); };
 const cache = path.join(process.env.LOCALAPPDATA, 'coa-launcher-lite-updater', 'pending');
@@ -108,7 +109,7 @@ async function run() {
   if (!page) throw new Error('the relaunched launcher shows no page (an error box?)');
   await sleep(14000);
   const now = { version: await page.ev('App.state.version'), installed: version(), home: await page.ev('!!App.state.server?.path') };
-  if (now.version !== proof.version || now.installed !== proof.version || !now.home) throw new Error(`after the relaunch: ${JSON.stringify(now)}`);
+  if (now.version !== proof.version || now.installed !== proof.version.replace(/-.*$/, '') || !now.home) throw new Error(`after the relaunch: ${JSON.stringify(now)}`);
   let ok = 0;
   for (let i = 0; i < 10; i++) {
     await page.closeDialogs();
