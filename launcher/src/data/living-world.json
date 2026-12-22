@@ -2377,6 +2377,29 @@
    }
   },
   {
+   "file": "playerbots.conf",
+   "group": "lw-pvp",
+   "when": "reload",
+   "key": "AiPlayerbot.CoaBgGuildFirstSeconds",
+   "type": "int",
+   "default": 15,
+   "min": 0,
+   "max": 120,
+   "needsDist": true,
+   "label": {
+    "en": "Play with your guild in battlegrounds: your guild's bots queue first (seconds)",
+    "fr": "Jouer avec votre guilde en champ de bataille : les bots de votre guilde passent en premier (secondes)",
+    "ru": "Играйте с гильдией на полях боя: боты вашей гильдии встают в очередь первыми (секунды)",
+    "zh": "与公会一起打战场：您公会的机器人优先排队（秒）"
+   },
+   "help": {
+    "en": "On Squid World and in self-found mode, when you queue for a battleground, the bots of your guild online in your level bracket queue first on your side; the other bots wait this many seconds, then fill what is missing. 0: off.",
+    "fr": "Sur Squid World et en mode self-found, quand vous vous inscrivez à un champ de bataille, les bots de votre guilde connectés dans votre tranche de niveau s'inscrivent d'abord dans votre camp ; les autres bots attendent ce nombre de secondes, puis complètent ce qui manque. 0 : désactivé.",
+    "ru": "В Squid World и в режиме self-found, когда вы встаёте в очередь на поле боя, боты вашей гильдии в сети и в вашем диапазоне уровней первыми встают на вашу сторону; остальные боты ждут столько секунд, а затем дополняют недостающих. 0: выключено.",
+    "zh": "在 Squid World 和自给自足（self-found）模式下，当您排队进入战场时，您公会中在线且处于您等级段的机器人会先加入您这一方；其他机器人等待这么多秒，然后补足空缺。0：关闭。"
+   }
+  },
+  {
    "key": "AiPlayerbot.CoaLive.PvpStatsKeepDays",
    "file": "playerbots.conf",
    "group": "lw-pvp",

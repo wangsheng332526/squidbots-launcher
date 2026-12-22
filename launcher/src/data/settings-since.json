@@ -1,7 +1,7 @@
 {
  "from": "0.3.59",
  "next": "0.6.4",
- "catalog": "591d673504eb5d36",
+ "catalog": "e834f1da541e1b73",
  "keys": {
   "worldserver.conf|CharactersPerRealm": {
    "added": "0.4.0"
@@ -1178,6 +1178,9 @@
    "added": "0.6.4"
   },
   "playerbots.conf|AiPlayerbot.CoaWorld.SimExcludeBots": {
+   "added": "0.6.4"
+  },
+  "playerbots.conf|AiPlayerbot.CoaBgGuildFirstSeconds": {
    "added": "0.6.4"
   },
   "playerbots.conf|AiPlayerbot.CoaWorld.LfgBotLevelWindow": {
