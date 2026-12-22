@@ -20,6 +20,9 @@ const CATALOG = require('./catalog.cjs');
 const KEY = /^[A-Za-z][A-Za-z0-9_.-]{0,99}$/;
 const LINE = /^([ \t]*)([A-Za-z][A-Za-z0-9_.-]*)([ \t]*=[ \t]*)([^\r\n]*?)([ \t]*)$/;
 const SECRET = /(DatabaseInfo|Password|Secret|Token|ApiKey)$/i;
+// Keys a module's .dist still has but the launcher never shows nor writes: a feature given up, left inert in the module
+// until it goes (AiPlayerbot.CoaBgGuildFirstSeconds, CoA Bots 3.6.1, 0 = off; user 22/12: « laisse tombé les bg en guilde »).
+const RETIRED = new Set(['AiPlayerbot.CoaBgGuildFirstSeconds']);
 const TEMPLATED = new Set(['worldserver.conf', 'authserver.conf', 'coa.conf']);
 const GENERATED = new Set(['coa_bugreport.conf']);
 const MAX_FILE = 4 * 1024 * 1024;
@@ -383,6 +386,7 @@ class ServerConfig {
     const curated = new Map(CATALOG.settings.filter(setting => setting.file === fileId).map(setting => [setting.key, setting]));
     const entries = [];
     for (const [key, entry] of values) {
+      if (RETIRED.has(key)) continue;
       const secret = SECRET.test(key);
       const doc = docs.get(key);
       const fallback = defaults.get(key)?.value;
@@ -412,7 +416,7 @@ class ServerConfig {
     const errors = {};
     for (const change of changes) {
       const file = files.find(item => item.id === change?.file);
-      if (!file || !KEY.test(change.key || '')) { errors[change?.key || '?'] = 'Unknown setting.'; continue; }
+      if (!file || !KEY.test(change.key || '') || RETIRED.has(change.key)) { errors[change?.key || '?'] = 'Unknown setting.'; continue; }
       if (SECRET.test(change.key)) { errors[change.key] = 'Database credentials are managed by the repack.'; continue; }
       if (this.managed(file.id).some(rule => rule.keys.includes(change.key))) { errors[change.key] = 'This value is rewritten by the repack at every start.'; continue; }
       const curated = CATALOG.settings.find(setting => setting.file === file.id && setting.key === change.key);
@@ -570,4 +574,4 @@ class ServerConfig {
   }
 }
 
-module.exports = { ServerConfig, parseDocs, parseValues, validate, SECRET };
+module.exports = { ServerConfig, parseDocs, parseValues, validate, SECRET, RETIRED };

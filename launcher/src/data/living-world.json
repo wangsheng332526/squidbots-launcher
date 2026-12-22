@@ -2377,30 +2377,6 @@
    }
   },
   {
-   "file": "playerbots.conf",
-   "group": "lw-pvp",
-   "when": "reload",
-   "key": "AiPlayerbot.CoaBgGuildFirstSeconds",
-   "type": "int",
-   "default": 0,
-   "min": 0,
-   "max": 120,
-   "needsDist": true,
-   "label": {
-    "en": "Experimental: play with your guild in battlegrounds, your guild's bots queue first (seconds)",
-    "fr": "Expérimental : jouer avec votre guilde en champ de bataille, les bots de votre guilde passent en premier (secondes)",
-    "ru": "Экспериментально: играйте с гильдией на полях боя, боты вашей гильдии встают в очередь первыми (секунды)",
-    "zh": "实验性：与公会一起打战场，您公会的机器人优先排队（秒）"
-   },
-   "help": {
-    "en": "On Squid World and in self-found mode, when you queue for a battleground or play in one, the free bots of your guild in your level bracket take your battleground first, on your side; the other bots wait until they have queued, at most this many seconds, then fill what is missing. Experimental. 0 (default): off. At most 120.",
-    "fr": "Sur Squid World et en mode self-found, quand vous vous inscrivez à un champ de bataille ou y jouez, les bots libres de votre guilde dans votre tranche de niveau prennent d'abord votre champ de bataille, dans votre camp ; les autres bots attendent qu'ils se soient inscrits, au plus ce nombre de secondes, puis complètent ce qui manque. Expérimental. 0 (par défaut) : désactivé. 120 au plus.",
-    "ru": "В Squid World и в режиме self-found, когда вы встаёте в очередь на поле боя или играете на нём, свободные боты вашей гильдии в вашем диапазоне уровней первыми занимают ваше поле боя на вашей стороне; остальные боты ждут, пока они встанут в очередь, не дольше этого числа секунд, а затем дополняют недостающих. Экспериментально. 0 (по умолчанию): выключено. Не более 120.",
-    "zh": "在 Squid World 和自给自足（self-found）模式下，当您排队进入战场或正在战场中时，您公会中处于您等级段的空闲机器人会先进入您的战场，站在您这一方；其他机器人等待它们完成排队，最多等待这么多秒，然后补足空缺。实验性功能。0（默认）：关闭。最多 120。"
-   },
-   "experimental": true
-  },
-  {
    "key": "AiPlayerbot.CoaLive.PvpStatsKeepDays",
    "file": "playerbots.conf",
    "group": "lw-pvp",

@@ -90,6 +90,22 @@ test('invalid, secret and managed values are refused and nothing is written', as
   assert.equal(fs.readFileSync(file, 'utf8'), before);
 });
 
+test('a retired key (battlegrounds with your guild, given up) is never listed, searched nor written', async () => {
+  const root = await copyRepack();
+  const config = new ServerConfig(root);
+  for (const name of ['playerbots.conf', 'playerbots.conf.dist']) {
+    const file = path.join(root, 'CoA-Bots/Core/configs/modules', name);
+    if (fs.existsSync(file)) fs.appendFileSync(file, '\n#    AiPlayerbot.CoaBgGuildFirstSeconds\n#        Description: x\n#        Default:     0\nAiPlayerbot.CoaBgGuildFirstSeconds = 0\n');
+  }
+  const file = path.join(root, 'CoA-Bots/Core/configs/modules/playerbots.conf');
+  assert.match(fs.readFileSync(file, 'utf8'), /CoaBgGuildFirstSeconds = 0/);
+  assert.ok(!(await config.details('playerbots.conf')).entries.some(entry => entry.key === 'AiPlayerbot.CoaBgGuildFirstSeconds'));
+  assert.ok(!(await config.index()).some(entry => entry.key === 'AiPlayerbot.CoaBgGuildFirstSeconds'));
+  const before = fs.readFileSync(file, 'utf8');
+  await assert.rejects(config.save([{ file: 'playerbots.conf', key: 'AiPlayerbot.CoaBgGuildFirstSeconds', value: '45' }]));
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+});
+
 test('recorded changes are carried to an upgraded repack', async () => {
   const oldRoot = await copyRepack();
   const newRoot = await copyRepack();
