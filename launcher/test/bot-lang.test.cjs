@@ -39,7 +39,7 @@ function world({ version = '3.4.2', value = '0', has = true, running = false, op
 }
 // The name on the button, and the list when open: value, with * for the ticked one.
 const face = html => /<button class="lang-pick"[^>]*>(?:<svg[\s\S]*?<\/svg>|<globe>)<span>([^<]*)<\/span><chevron><\/button>/.exec(html)?.[1];
-const menu = html => [...html.matchAll(/<button class="lang-option( active)?" role="option" aria-selected="(true|false)" data-action="bot-lang" data-value="(\d)">/g)].map(m => `${m[3]}${m[1] ? '*' : ''}`);
+const menu = html => [...html.matchAll(/<button class="lang-option( active)?" role="option" aria-selected="(true|false)" data-action="bot-lang" data-value="(\d)"( disabled)?/g)].map(m => `${m[3]}${m[1] ? '*' : ''}${m[4] ? '-' : ''}`);
 
 test('bots language: versions before 3.4.2 are old, 3.4.2 and later (and their test builds) are not', () => {
   const { context } = world();
@@ -75,7 +75,7 @@ test('bots language: one button with the language in use; its list (English, Fra
   await open.context.botLangLoad();
   const list = open.context.botLangControl('home');
   assert.match(list, /aria-expanded="true"/);
-  assert.deepEqual(menu(list), ['0', '2*', '6']);
+  assert.deepEqual(menu(list), ['0', '2*', '6', '3-']);
   assert.match(list, /<span>English<\/span>.*<span>Français<\/span><check>.*<span>Español<\/span>/);
   // Open on the home card only: the IA MIND+ panel has its own, closed.
   assert.deepEqual(menu(open.context.botLangControl('mind')), []);
@@ -88,7 +88,7 @@ test('bots language: one more line in the table is one more language in the list
   w.context.BOT_LANGS.push({ code: 'ru', value: '8', name: 'Русский', flag: '<svg viewBox="0 0 3 2"></svg>' });
   await w.context.botLangLoad();
   const html = w.context.botLangControl('home');
-  assert.deepEqual(menu(html), ['0', '2', '6', '8*']);
+  assert.deepEqual(menu(html), ['0', '2', '6', '3-', '8*']);
   assert.equal(face(html), 'Русский');
   assert.doesNotMatch(html, /Set elsewhere/);
 });
@@ -98,7 +98,7 @@ test('bots language: -1 shows as English and is not written until a pick', async
   await w.context.botLangLoad();
   const html = w.context.botLangControl('home');
   assert.equal(face(html), 'English');
-  assert.deepEqual(menu(html), ['0*', '2', '6']);
+  assert.deepEqual(menu(html), ['0*', '2', '6', '3-']);
   assert.doesNotMatch(html, /Set elsewhere/);
   assert.deepEqual(w.writes(), []);
   // English picked: 0 is written (the choice is now theirs).
@@ -121,15 +121,15 @@ test('bots language: greyed with a line before CoA Bots 3.4.2 or without the key
   }
 });
 
-test('bots language: a value set elsewhere (3, 8) stays untouched, nothing ticked, named on a line', async () => {
-  for (const [value, name] of [['3', 'German'], ['8', 'Russian']]) {
+test('bots language: a value set elsewhere (8, 1) stays untouched, nothing ticked, named on a line', async () => {
+  for (const [value, name] of [['8', 'Russian'], ['1', 'Korean']]) {
     const { context, writes } = world({ value, open: 'home' });
     await context.botLangLoad();
     const html = context.botLangControl('home');
     assert.equal(face(html), name);
-    assert.deepEqual(menu(html), ['0', '2', '6']);
+    assert.deepEqual(menu(html), ['0', '2', '6', '3-']);
     assert.match(html, new RegExp(`Set elsewhere: ${name}\\. Kept as it is`));
-    assert.doesNotMatch(html, /disabled/);
+    assert.doesNotMatch(html, /class="lang-pick"[^>]*disabled/);
     assert.deepEqual(writes(), [], value);
   }
   const { context, writes } = world({ value: '2' });
@@ -151,4 +151,25 @@ test('bots language: a pick writes this key only, in the main realm; while the w
   await running.context.botLangSave('6');
   assert.deepEqual(running.writes().map(c => c[0]), ['save']);
   assert.deepEqual(running.toasts, ['info']);
+});
+
+test('bots language: Deutsch (3) from CoA Bots 3.6.1, greyed before with its version, never written there', async () => {
+  const old = world({ version: '3.6.0', open: 'home' });
+  await old.context.botLangLoad();
+  const html = old.context.botLangControl('home');
+  assert.deepEqual(menu(html), ['0*', '2', '6', '3-']);
+  assert.match(html, /Comes with CoA Bots 3\.6\.1/);
+  await old.context.botLangSave('3');
+  assert.deepEqual(old.writes(), []);
+  for (const version of ['3.6.1', '3.6.1-test2', '3.7.0']) {
+    const w = world({ version, open: 'home' });
+    await w.context.botLangLoad();
+    assert.deepEqual(menu(w.context.botLangControl('home')), ['0*', '2', '6', '3'], version);
+    await w.context.botLangSave('3');
+    assert.equal(w.writes()[0][1][0].value, '3', version);
+  }
+  // 3 already in the file: Deutsch is the language shown, with its flag.
+  const set = world({ version: '3.6.1', value: '3' });
+  await set.context.botLangLoad();
+  assert.equal(face(set.context.botLangControl('home')), 'Deutsch');
 });

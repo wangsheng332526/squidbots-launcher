@@ -801,9 +801,9 @@ function launcherBanner() {
 // choice is greyed and nothing is written. Written only when the player changes it, and only this key.
 const BOT_LANG_KEY = 'AiPlayerbot.BotTextLocale';
 const BOT_LANG_SINCE = [3, 4, 2];
-function botLangOld(version) {
+function botLangOld(version, since = BOT_LANG_SINCE) {
   const nums = (/^\d+(?:\.\d+)*/.exec(String(version || '').trim())?.[0] || '0').split('.').map(Number);
-  for (let i = 0; i < 3; i++) if ((nums[i] || 0) !== BOT_LANG_SINCE[i]) return (nums[i] || 0) < BOT_LANG_SINCE[i];
+  for (let i = 0; i < 3; i++) if ((nums[i] || 0) !== since[i]) return (nums[i] || 0) < since[i];
   return false;
 }
 let botLangLoading = false;
@@ -823,11 +823,17 @@ async function botLangLoad() {
 // The languages offered, in this order: one line each (code, BotTextLocale value, name, flag). Adding Russian (8) or
 // Chinese (4) later is one more line and its flag; the button and its list take any number of them.
 // Flags drawn here (simple SVG, no licensed pack). English: the US flag (user 02/12 16:28), stars drawn as dots; Spain: without the coat of arms.
+// Deutsch (3): IA MIND+ speaks it from this CoA Bots version (IA MIND, 22/12; the version to confirm by the Pilote).
+// Before it, the line is greyed: 3 breaks nothing there, IA MIND+ just answers in English.
+const BOT_LANG_DE_SINCE = [3, 6, 1];
 const BOT_LANGS = [
   { code: 'en', value: '0', name: 'English', flag: '<svg viewBox="0 0 7410 3900" preserveAspectRatio="none" aria-hidden="true"><rect width="7410" height="3900" fill="#B22234"/><path d="M0,450H7410M0,1050H7410M0,1650H7410M0,2250H7410M0,2850H7410M0,3450H7410" stroke="#fff" stroke-width="300"/><rect width="2964" height="2100" fill="#3C3B6E"/><path d="M247,210h0M741,210h0M1235,210h0M1729,210h0M2223,210h0M2717,210h0M494,420h0M988,420h0M1482,420h0M1976,420h0M2470,420h0M247,630h0M741,630h0M1235,630h0M1729,630h0M2223,630h0M2717,630h0M494,840h0M988,840h0M1482,840h0M1976,840h0M2470,840h0M247,1050h0M741,1050h0M1235,1050h0M1729,1050h0M2223,1050h0M2717,1050h0M494,1260h0M988,1260h0M1482,1260h0M1976,1260h0M2470,1260h0M247,1470h0M741,1470h0M1235,1470h0M1729,1470h0M2223,1470h0M2717,1470h0M494,1680h0M988,1680h0M1482,1680h0M1976,1680h0M2470,1680h0M247,1890h0M741,1890h0M1235,1890h0M1729,1890h0M2223,1890h0M2717,1890h0" stroke="#fff" stroke-width="150" stroke-linecap="round"/></svg>' },
   { code: 'fr', value: '2', name: 'Français', flag: '<svg viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>' },
   { code: 'es', value: '6', name: 'Español', flag: '<svg viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><rect width="3" height="2" fill="#AA151B"/><rect y=".5" width="3" height="1" fill="#F1BF00"/></svg>' },
+  { code: 'de', value: '3', name: 'Deutsch', since: BOT_LANG_DE_SINCE, flag: '<svg viewBox="0 0 5 3" preserveAspectRatio="none" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#D00"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>' },
 ];
+// A language of the list the installed bots speak (since: the first CoA Bots version that does).
+const botLangReady = lang => !lang.since || !botLangOld(App.state.server?.bots?.version, lang.since);
 const botLangValues = () => BOT_LANGS.map(lang => lang.value);
 // null while not known; else { off, reason, value, active, other }.
 // The game client is English only (user, 02/12): -1 (each player's game language) works as English, so English shows
@@ -850,7 +856,7 @@ function botLangPicker(m, where) {
   const lang = BOT_LANGS.find(item => item.value === m.active);
   const open = !m.off && App.state.botLangOpen === where;
   const face = lang ? `${lang.flag}<span>${esc(lang.name)}</span>` : `${icon('globe')}<span>${esc(m.other)}</span>`;
-  const list = open ? `<div class="lang-menu" role="listbox" aria-label="${esc(t('botLang.title', 'Bots\' language'))}">${BOT_LANGS.map(item => `<button class="lang-option${item.value === m.active ? ' active' : ''}" role="option" aria-selected="${item.value === m.active}" data-action="bot-lang" data-value="${item.value}">${item.flag}<span>${esc(item.name)}</span>${item.value === m.active ? icon('check') : ''}</button>`).join('')}</div>` : '';
+  const list = open ? `<div class="lang-menu" role="listbox" aria-label="${esc(t('botLang.title', 'Bots\' language'))}">${BOT_LANGS.map(item => `<button class="lang-option${item.value === m.active ? ' active' : ''}" role="option" aria-selected="${item.value === m.active}" data-action="bot-lang" data-value="${item.value}"${botLangReady(item) ? '' : ` disabled title="${esc(t('botLang.needsVersion', 'Comes with CoA Bots {version}', { version: item.since.join('.') }))}"`}>${item.flag}<span>${esc(item.name)}${botLangReady(item) ? '' : `<small>${esc(t('botLang.needsVersion', 'Comes with CoA Bots {version}', { version: item.since.join('.') }))}</small>`}</span>${item.value === m.active ? icon('check') : ''}</button>`).join('')}</div>` : '';
   const other = m.other ? `<small class="bot-lang-other">${esc(t('botLang.other', 'Set elsewhere: {name}. Kept as it is until you choose a language.', { name: m.other }))}</small>` : '';
   return `<div class="lang-pick-wrap${open ? ' open' : ''}" data-lang-where="${where}"><button class="lang-pick" data-action="bot-lang-open" data-where="${where}" aria-haspopup="listbox" aria-expanded="${open}" ${m.off ? 'disabled' : ''}>${face}${icon('chevron')}</button>${list}</div>${other}`;
 }
@@ -867,7 +873,7 @@ function botLangControl(where = 'home') {
 // A language picked: written only when it changes the file (-1 picked as English writes 0, the player chose it).
 async function botLangSave(value) {
   const s = App.state.botLang, m = botLangModel();
-  if (!s?.setting || !m || m.off || !botLangValues().includes(value) || value === m.value) return;
+  if (!s?.setting || !m || m.off || !botLangValues().includes(value) || !botLangReady(BOT_LANGS.find(lang => lang.value === value)) || value === m.value) return;
   await App.api.saveServerSettings([{ file: 'playerbots.conf', key: BOT_LANG_KEY, value, kind: s.setting.kind }], '');
   s.setting.value = value;
   if (App.state.conf && !App.state.conf.error && confRealm() === '') for (const setting of App.state.conf.settings || []) if (setting.key === BOT_LANG_KEY) setting.value = value;

@@ -839,6 +839,7 @@
   "net.card": "谁可以加入",
   "botLang.title": "机器人语言",
   "botLang.restart": "已保存：重启服务器后机器人才会使用该语言。",
+  "botLang.needsVersion": "随 CoA Bots {version} 提供",
   "botLang.sub": "机器人默认使用的语言",
   "botLang.other": "已在别处设置：{name}。在您选择语言之前保持不变。",
   "botLang.everywhere": "机器人在所有地方都说这种语言。如果玩家用其他语言给它们写信，它们会用玩家的语言回复。",

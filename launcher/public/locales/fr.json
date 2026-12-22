@@ -571,6 +571,7 @@
   "net.card": "Qui peut rejoindre",
   "botLang.title": "Langue des bots",
   "botLang.restart": "Enregistré : redémarrez le serveur pour que les bots la parlent.",
+  "botLang.needsVersion": "Arrive avec CoA Bots {version}",
   "botLang.sub": "La langue que parlent les bots par défaut",
   "botLang.other": "Réglé ailleurs : {name}. Gardé tel quel tant que vous ne choisissez pas une langue.",
   "botLang.everywhere": "Les bots parlent cette langue partout. Si un joueur leur écrit dans une autre langue, ils lui répondent dans la sienne.",

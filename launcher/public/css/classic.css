@@ -65,6 +65,8 @@
 .lang-option > span { flex: 1; }
 .lang-option:hover, .lang-option:focus-visible { background: rgba(226, 178, 92, .14); outline: none; }
 .lang-option.active { font-weight: 600; }
+.lang-option:disabled { opacity: .5; cursor: default; background: transparent; }
+.lang-option > span > small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
 .lang-option > .icon { width: 16px; height: 16px; color: var(--gold); }
 .bot-lang-other { flex: 1 1 100%; color: var(--muted); font-size: 12px; white-space: normal !important; }
 .side-card.bot-lang.off > .icon:first-child { color: var(--muted); }
