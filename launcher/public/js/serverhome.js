@@ -871,11 +871,9 @@ async function botLangSave(value) {
   await App.api.saveServerSettings([{ file: 'playerbots.conf', key: BOT_LANG_KEY, value, kind: s.setting.kind }], '');
   s.setting.value = value;
   if (App.state.conf && !App.state.conf.error && confRealm() === '') for (const setting of App.state.conf.settings || []) if (setting.key === BOT_LANG_KEY) setting.value = value;
-  if (worldRunning(App.state.server)) {
-    await App.api.consoleRun('reload config', '')
-      .then(() => toast(t('conf.reloaded', 'Applied at once: the server read its settings again.'), 'success'))
-      .catch(() => toast(t('conf.reloadFailed', 'The server did not answer: these settings apply at its next start.'), 'info'));
-  } else toast(t('net.saved', 'Saved: the server uses it at its next start.'), 'success');
+  // Read only when the world starts (PlayerbotAIConfig::Initialize): a .reload config does not change it (IA MIND, 22/12).
+  if (worldRunning(App.state.server)) toast(t('botLang.restart', 'Saved: restart the server for the bots to speak it.'), 'info');
+  else toast(t('net.saved', 'Saved: the server uses it at its next start.'), 'success');
   App.render();
 }
 // The list: opened by the button, closed by a pick, Escape or a click beside it; arrows move between the languages.

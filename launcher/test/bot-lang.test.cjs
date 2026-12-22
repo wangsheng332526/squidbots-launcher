@@ -139,7 +139,7 @@ test('bots language: a value set elsewhere (3, 8) stays untouched, nothing ticke
   assert.deepEqual(writes(), []);
 });
 
-test('bots language: a pick writes this key only, in the main realm, then .reload config while the world runs', async () => {
+test('bots language: a pick writes this key only, in the main realm; while the world runs, a restart is asked (no .reload config: the key is read at start)', async () => {
   const stopped = world();
   await stopped.context.botLangLoad();
   await stopped.context.botLangSave('2');
@@ -149,7 +149,6 @@ test('bots language: a pick writes this key only, in the main realm, then .reloa
   const running = world({ running: true, value: '0' });
   await running.context.botLangLoad();
   await running.context.botLangSave('6');
-  assert.deepEqual(running.writes().map(c => c[0]), ['save', 'console']);
-  assert.deepEqual(running.writes()[1], ['console', 'reload config', '']);
-  assert.deepEqual(running.toasts, ['success']);
+  assert.deepEqual(running.writes().map(c => c[0]), ['save']);
+  assert.deepEqual(running.toasts, ['info']);
 });
