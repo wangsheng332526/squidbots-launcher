@@ -42,6 +42,9 @@ for (const [version, list] of Object.entries(CORE_DEFAULTS)) {
   if (!steps.some(step => step.version === version)) continue;
   for (const [id, from, to] of list) if (keys[id]?.added !== version && !(keys[id]?.defaults || []).some(([at]) => at === version)) (keys[id] ||= {}).defaults = [...(keys[id]?.defaults || []), [version, from, to]];
 }
+// An experimental option (« experimental »: true in the manifest) is never announced as new nor as a changed default
+// while it stays experimental (CoaBgGuildFirstSeconds, Pilote 22/12).
+for (const option of living.options || []) if (option?.experimental === true) delete keys[`${option.file}|${option.key}`];
 const out = { from: tags[0], next, catalog: signature(base, living), keys };
 fs.writeFileSync(path.join(here, 'src/data/settings-since.json'), `${JSON.stringify(out, null, 1)}\n`);
 const added = Object.values(keys).filter(entry => entry.added === next).length;
