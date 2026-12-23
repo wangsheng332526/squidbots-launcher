@@ -823,8 +823,8 @@ async function botLangLoad() {
 // The languages offered, in this order: one line each (code, BotTextLocale value, name, flag). Adding Russian (8) or
 // Chinese (4) later is one more line and its flag; the button and its list take any number of them.
 // Flags drawn here (simple SVG, no licensed pack). English: the US flag (user 02/12 16:28), stars drawn as dots; Spain: without the coat of arms.
-// Deutsch (3): IA MIND+ speaks it from this CoA Bots version (IA MIND, 22/12; the version to confirm by the Pilote).
-// Before it, the line is greyed: 3 breaks nothing there, IA MIND+ just answers in English.
+// Deutsch (3): the bots speak it from CoA Bots 3.6.1 (published 23/12: their German bank, and IA MIND+ answers in
+// German). Before it, the line is greyed and names the version.
 const BOT_LANG_DE_SINCE = [3, 6, 1];
 const BOT_LANGS = [
   { code: 'en', value: '0', name: 'English', flag: '<svg viewBox="0 0 7410 3900" preserveAspectRatio="none" aria-hidden="true"><rect width="7410" height="3900" fill="#B22234"/><path d="M0,450H7410M0,1050H7410M0,1650H7410M0,2250H7410M0,2850H7410M0,3450H7410" stroke="#fff" stroke-width="300"/><rect width="2964" height="2100" fill="#3C3B6E"/><path d="M247,210h0M741,210h0M1235,210h0M1729,210h0M2223,210h0M2717,210h0M494,420h0M988,420h0M1482,420h0M1976,420h0M2470,420h0M247,630h0M741,630h0M1235,630h0M1729,630h0M2223,630h0M2717,630h0M494,840h0M988,840h0M1482,840h0M1976,840h0M2470,840h0M247,1050h0M741,1050h0M1235,1050h0M1729,1050h0M2223,1050h0M2717,1050h0M494,1260h0M988,1260h0M1482,1260h0M1976,1260h0M2470,1260h0M247,1470h0M741,1470h0M1235,1470h0M1729,1470h0M2223,1470h0M2717,1470h0M494,1680h0M988,1680h0M1482,1680h0M1976,1680h0M2470,1680h0M247,1890h0M741,1890h0M1235,1890h0M1729,1890h0M2223,1890h0M2717,1890h0" stroke="#fff" stroke-width="150" stroke-linecap="round"/></svg>' },

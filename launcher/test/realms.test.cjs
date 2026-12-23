@@ -1068,3 +1068,30 @@ test('the settings of CoA Bots 3.6.1 on a realm: a list of names is its own, kep
     assert.strictEqual(value(conf, level), '-1');
   }
 });
+
+test('the bots\' language of the home page (German) reaches every type of realm; a realm\'s own language is kept', async () => {
+  const root = repack();
+  const conf = path.join(root, 'CoA-Bots', 'Core', 'configs', 'modules', 'playerbots.conf');
+  const KEY = 'AiPlayerbot.BotTextLocale';
+  const pick = lang => fs.writeFileSync(conf, `${fs.readFileSync(conf, 'utf8').replace(/^AiPlayerbot\.BotTextLocale.*\n?/m, '').replace(/\n*$/, '\n')}${KEY} = ${lang}\n`);
+  for (const key of ['wildcard', 'reborn', 'dawnrise', 'living']) {
+    const dir = realmFolder(root, key);
+    const saved = JSON.parse(fs.readFileSync(path.join(dir, 'realm.json'), 'utf8'));
+    const copy = path.join(dir, 'configs', 'modules', 'playerbots.conf');
+    pick(-1);
+    await realms.writeConfigs(root, key, saved);
+    assert.strictEqual(value(copy, KEY), '-1', key);
+    pick(3);
+    // Two starts in a row: the choice stays.
+    await realms.writeConfigs(root, key, saved);
+    await realms.writeConfigs(root, key, saved);
+    assert.strictEqual(value(copy, KEY), '3', key);
+    // French set by hand in this realm's own file: kept when the home page changes the language after it.
+    fs.writeFileSync(copy, fs.readFileSync(copy, 'utf8').replace(`${KEY} = 3`, `${KEY} = 2`));
+    await realms.writeConfigs(root, key, saved);
+    pick(0);
+    await realms.writeConfigs(root, key, saved);
+    assert.strictEqual(value(copy, KEY), '2', key);
+    assert.strictEqual(value(conf, KEY), '0', key);
+  }
+});
