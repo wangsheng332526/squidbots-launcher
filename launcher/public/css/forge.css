@@ -11,7 +11,7 @@
   --line-strong: rgba(236, 170, 100, 0.26);
   --text: #f3e7d7;
   --muted: #bba68d;
-  --faint: #7f6c58;
+  --faint: #a08c74;
   --accent: #f08a3c;
   --accent-deep: #8c3d12;
   --gold: #e2b25c;
@@ -35,7 +35,7 @@
   --input: rgba(10, 7, 5, .75);
   --topbar: linear-gradient(180deg, rgba(10, 6, 4, .92), rgba(16, 10, 6, .7));
   --hero: linear-gradient(100deg, rgba(14, 9, 6, .88) 0%, rgba(22, 14, 9, .62) 60%, rgba(22, 14, 9, .2) 100%);
-  --cta: linear-gradient(180deg, #ffb066 0%, #f07a2c 45%, #c4531a 100%);
+  --cta: linear-gradient(180deg, #b04b12 0%, #8a3a0c 100%);
   --cta-ink: #fff4e8;
   --cta-edge: rgba(255, 214, 170, .5);
   --cta-glow: rgba(240, 110, 40, .38);
@@ -68,7 +68,7 @@
 /* Panels and buttons. */
 :root:is([data-theme="forge"], [data-theme="classic"]) .panel { border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
 :root:is([data-theme="forge"], [data-theme="classic"]) .panel h2 { color: #f1dfc4; }
-:root:is([data-theme="forge"], [data-theme="classic"]) .button.primary { background: linear-gradient(180deg, #f59a4f, #d9611f); border-color: #f08a3c; color: #fff4e8; }
+:root:is([data-theme="forge"], [data-theme="classic"]) .button.primary { background: linear-gradient(180deg, #b04b12, #8a3a0c); border-color: #f08a3c; color: #fff4e8; }
 :root:is([data-theme="forge"], [data-theme="classic"]) .progress span { background: linear-gradient(90deg, #8c3d12, #f08a3c, #ffc27a); box-shadow: 0 0 12px rgba(240, 138, 60, .7); }
 :root:is([data-theme="forge"], [data-theme="classic"]) .subtab.active { color: var(--accent); }
 :root:is([data-theme="forge"], [data-theme="classic"]) code { color: var(--gold); }

@@ -477,7 +477,7 @@ label.switch input:checked + span::after, button.switch.on span::before { conten
 .side-card .card-tool .icon { width: 15px; height: 15px; }
 .side-card .card-tool:hover { border-color: var(--accent); color: var(--accent); background: var(--tint); }
 /* The launcher version, small, in the bottom right corner. */
-.app-version { position: fixed; right: 12px; bottom: 6px; z-index: 5; font: 11px var(--body); color: var(--faint); opacity: .8; pointer-events: none; }
+.app-version { position: fixed; right: 12px; bottom: 6px; z-index: 5; font: 11px var(--body); color: var(--faint); pointer-events: none; }
 /* Console: SQL mode. */
 .console-modes { margin-bottom: 14px; }
 .sql-input { width: 100%; min-height: 110px; resize: vertical; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--input); color: var(--text); font: 12.5px/1.5 var(--mono); }
