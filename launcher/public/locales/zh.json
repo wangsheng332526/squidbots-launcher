@@ -2116,5 +2116,8 @@
   "season.newYear": "新年快乐",
   "settings.seasonal": "节日装饰（12 月 20 日至 1 月 2 日）",
   "profile.networkKept": "“谁可以加入”不会被导入：此服务器保持原样。如需更改，请在主页上修改。",
-  "addon.otherFolder": "选择其他文件夹"
+  "addon.otherFolder": "选择其他文件夹",
+  "wizard.failedTitle": "设置在完成前停止了",
+  "wizard.failedText": "红色的一行说明了原因。上面已打勾的部分已完成：重试即可完成其余部分。",
+  "wizard.retry": "重试"
 }

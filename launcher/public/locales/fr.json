@@ -2116,5 +2116,8 @@
   "season.newYear": "Bonne année",
   "settings.seasonal": "Décor de fêtes (du 20 décembre au 2 janvier)",
   "profile.networkKept": "« Qui peut rejoindre » ne fait pas partie de l'import : il reste tel quel sur ce serveur. Changez-le sur l'accueil si vous le voulez.",
-  "addon.otherFolder": "Choisir un autre dossier"
+  "addon.otherFolder": "Choisir un autre dossier",
+  "wizard.failedTitle": "La configuration s'est arrêtée avant la fin",
+  "wizard.failedText": "La ligne en rouge dit pourquoi. Ce qui est coché au-dessus est fait : réessayez pour finir le reste.",
+  "wizard.retry": "Réessayer"
 }

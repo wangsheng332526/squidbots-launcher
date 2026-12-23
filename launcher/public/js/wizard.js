@@ -277,8 +277,8 @@ function wizardView() {
   const rail = `<ol class="wiz-rail">${WIZARD_STEPS.map((step, index) => `<li class="${index === w.step ? 'current' : index < w.step ? 'done' : ''}"><i>${index < w.step ? icon('check') : index + 1}</i>${esc(titles[step])}</li>`).join('')}</ol>`;
   if (w.applying || w.done) {
     const lines = w.log.map(line => `<li class="${line.state}"><i>${line.state === 'done' ? icon('check') : line.state === 'error' ? icon('warning') : icon('refresh')}</i>${esc(line.text)}</li>`).join('');
-    return `<div class="wiz-shell">${rail}<div class="wiz-main"><h3>${esc(w.done ? t('wizard.doneTitle', 'Your world is ready') : t('wizard.applyingTitle', 'Setting up your world…'))}</h3><ul class="wiz-log">${lines}</ul>
-      ${w.done ? `<p class="wiz-note">${icon('info')}<span>${esc(t('wizard.doneText', 'Everything can still be changed in Server settings, and the wizard can be opened again at any time.'))}</span></p><footer class="wiz-foot"><span></span><button class="button primary" data-action="dialog-close">${esc(t('common.close', 'Close'))}</button></footer>` : ''}</div></div>`;
+    return `<div class="wiz-shell">${rail}<div class="wiz-main"><h3>${esc(w.failed ? t('wizard.failedTitle', 'The setup stopped before the end') : w.done ? t('wizard.doneTitle', 'Your world is ready') : t('wizard.applyingTitle', 'Setting up your world…'))}</h3><ul class="wiz-log">${lines}</ul>
+      ${w.done ? `<p class="wiz-note">${icon('info')}<span>${esc(w.failed ? t('wizard.failedText', 'The line in red says why. What is ticked above it is done: try again to finish the rest.') : t('wizard.doneText', 'Everything can still be changed in Server settings, and the wizard can be opened again at any time.'))}</span></p><footer class="wiz-foot">${w.failed ? `<button class="button ghost" data-action="wiz-retry">${icon('refresh')}${esc(t('wizard.retry', 'Try again'))}</button>` : '<span></span>'}<button class="button primary" data-action="dialog-close">${esc(t('common.close', 'Close'))}</button></footer>` : ''}</div></div>`;
   }
   const last = w.step === WIZARD_STEPS.length - 1;
   return `<div class="wiz-shell">${rail}<div class="wiz-main">${id === 'welcome' ? '' : `<h3>${esc(titles[id])}</h3>`}${wizardStepView(id)}
@@ -294,17 +294,21 @@ function wizardRender() {
 
 async function wizardApply() {
   const w = App.state.wizard;
-  const changes = wizardChanges(w);
-  const newRealms = [...w.realms].filter(key => !w.created.has(key));
+  // Tried again after a failure: the same plan, and what is ticked is not done a second time.
+  const again = !!w.plan;
+  const changes = again ? w.plan.changes : wizardChanges(w);
+  const newRealms = again ? w.plan.newRealms : [...w.realms].filter(key => !w.created.has(key));
   // Nothing to do: the wizard just closes (no stop, no backup, no start).
   if (!changes.length && !newRealms.length) { dialog.close(); toast(t('wizard.nothing', 'Nothing to change: your server already matches these choices.'), 'success'); return; }
   const forced = false;
   const reset = (forced || (w.reset && changes.length > 0)) && App.state.server?.bots?.installed && App.state.server?.canPurgeBots;
-  w.applying = true;
+  w.plan ||= { changes, newRealms, did: new Set() };
+  Object.assign(w, { applying: true, done: false, failed: false, log: [] });
   const step = async (text, work) => {
-    const line = { text, state: 'running' };
+    const line = { text, state: w.plan.did.has(text) ? 'done' : 'running' };
     w.log.push(line); wizardRender();
-    try { await work(); line.state = 'done'; } catch (error) { line.state = 'error'; line.text = `${text} — ${translateError(error.message)}`; throw error; } finally { wizardRender(); }
+    if (line.state === 'done') return;
+    try { await work(); line.state = 'done'; w.plan.did.add(text); } catch (error) { line.state = 'error'; line.text = `${text} — ${translateError(error.message)}`; throw error; } finally { wizardRender(); }
   };
   const block = event => event.preventDefault();
   $('#dialog').addEventListener('cancel', block);
@@ -318,7 +322,7 @@ async function wizardApply() {
     for (const key of newRealms) await step(t('wizard.doRealm', 'Switching on {name}', { name: realmTitle(key) }), () => App.api.realmsCreate(key, {}));
     if (w.start) await step(t('wizard.doStart', 'Starting the server'), async () => { App.state.server = await App.api.startService('all'); });
     w.done = true;
-  } catch { w.done = true; }
+  } catch { w.done = true; w.failed = true; }
   finally {
     w.applying = false;
     $('#dialog').removeEventListener('cancel', block);
@@ -330,6 +334,7 @@ async function wizardApply() {
 }
 
 Object.assign(App.actions, {
+  'wiz-retry': button => guard(() => wizardApply(), button),
   'setup-wizard': button => guard(async () => {
     if (!App.state.conf || App.state.conf.error) await loadConf();
     if (typeof loadRealms === 'function' && !App.state.realms) await loadRealms();

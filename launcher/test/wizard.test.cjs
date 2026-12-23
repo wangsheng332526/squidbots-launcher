@@ -1,5 +1,5 @@
 'use strict';
-// The setup wizard (audit 23/12): it writes only what the player changed.
+// The setup wizard (audit 23/12): it writes only what the player changed (B2), and a failure is told as one (B1).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -43,4 +43,23 @@ test('the wizard writes the settings of the choices the player made, and only th
   assert.deepEqual(bg.changes(), { 'AiPlayerbot.RandomBotAutoJoinBG': '1', 'AiPlayerbot.RandomBotAutoJoinBGWSCount': '1', 'AiPlayerbot.RandomBotAutoJoinBGRatedArena2v2Count': '0', 'AiPlayerbot.RandomBotAutoJoinBGRatedArena3v3Count': '0' });
   one.w.xp = 1;
   assert.deepEqual(one.changes(), {}, 'a choice put back as it was');
+});
+
+test('a failure of the wizard is told as one, and trying again does only what is left', async () => {
+  const calls = [];
+  let broken = true;
+  const { context, w, html } = wizard(OWN, {
+    saveServerSettings: async () => { calls.push('save'); },
+    startService: async () => { calls.push('start'); if (broken) throw new Error('port in use'); return {}; },
+  });
+  w.xp = 2;
+  await context.wizardApply();
+  assert.equal(w.failed, true);
+  assert.match(html.innerHTML, /The setup stopped before the end[\s\S]*port in use[\s\S]*data-action="wiz-retry"/);
+  assert.doesNotMatch(html.innerHTML, /Your world is ready/);
+  broken = false;
+  await context.App.actions['wiz-retry']();
+  assert.deepEqual(calls, ['save', 'start', 'start']);
+  assert.match(html.innerHTML, /Your world is ready/);
+  assert.doesNotMatch(html.innerHTML, /wiz-retry/);
 });
