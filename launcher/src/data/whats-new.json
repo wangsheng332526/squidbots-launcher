@@ -1,5 +1,60 @@
 [
     {
+        "version": "0.6.4",
+        "title": {
+            "en": "Play with your guild, German bots, simpler realm settings",
+            "fr": "Jouer avec votre guilde, bots en allemand, réglages de royaume plus simples",
+            "ru": "Игра с вашей гильдией, боты на немецком, более простые настройки миров",
+            "zh": "与公会一起玩、德语机器人、更简单的国度设置"
+        },
+        "items": {
+            "en": [
+                "A new page in the server settings, Play with your guild: how many of your guild's bots are online with you, whether they come to your Dungeon Finder groups, which guilds stay out of the simulated raids. It works on every type of realm. The new settings need CoA Bots 3.6.1.",
+                "Deutsch is in the Bots' language menu of the first page (CoA Bots 3.6.1). The world must restart to change language, and the launcher now says so.",
+                "A realm's settings page now has a This realm only list: every value the realm keeps for itself, each with one button to follow Conquest of Azeroth again. The search finds every key of its files.",
+                "The setup wizard writes only what you change: values you set yourself stay. If a step fails, it says so and offers to try again.",
+                "Importing a profile no longer changes who can join your server.",
+                "Cancel now cancels on the addon card, and a realm's Settings button no longer drops unsaved changes.",
+                "Updating the map data of the server also rebuilds the navigation of the maps a game patch changed.",
+                "The main buttons and the small grey texts are easier to read.",
+                "A holiday look from 20 December to 2 January. You can turn it off in the launcher settings."
+            ],
+            "fr": [
+                "Une nouvelle page dans les réglages du serveur, Jouer avec votre guilde : combien de bots de votre guilde sont en ligne avec vous, s’ils viennent dans vos groupes de la recherche de donjon, quelles guildes restent hors des raids simulés. Elle marche sur chaque type de royaume. Les nouveaux réglages demandent CoA Bots 3.6.1.",
+                "Deutsch est dans le menu Langue des bots de la première page (CoA Bots 3.6.1). Le monde doit redémarrer pour changer de langue, et le launcher le dit maintenant.",
+                "La page de réglages d’un royaume a maintenant une liste Propre à ce royaume : chaque valeur qu’il garde pour lui, avec un bouton pour suivre à nouveau Conquest of Azeroth. La recherche trouve toutes les clés de ses fichiers.",
+                "L’assistant de réglage n’écrit que ce que vous changez : les valeurs que vous avez réglées restent. Si une étape échoue, il le dit et propose de réessayer.",
+                "Importer un profil ne change plus qui peut rejoindre votre serveur.",
+                "Annuler annule vraiment sur la carte de l’addon, et le bouton Réglages d’un royaume ne perd plus les changements non enregistrés.",
+                "Mettre à jour les données de cartes du serveur reconstruit aussi la navigation des cartes qu’un patch du jeu a changées.",
+                "Les boutons principaux et les petits textes gris se lisent mieux.",
+                "Un décor de fêtes du 20 décembre au 2 janvier. Il se coupe dans les réglages du launcher."
+            ],
+            "ru": [
+                "Новая страница в настройках сервера, «Игра с вашей гильдией»: сколько ботов вашей гильдии в сети вместе с вами, приходят ли они в ваши группы поиска подземелий, какие гильдии не участвуют в симуляции рейдов. Работает на мирах всех типов. Для новых настроек нужен CoA Bots 3.6.1.",
+                "Deutsch появился в меню языка ботов на первой странице (CoA Bots 3.6.1). Для смены языка мир нужно перезапустить, и лаунчер теперь об этом говорит.",
+                "На странице настроек мира появился список «Только для этого мира»: все значения, которые мир хранит для себя, и кнопка, чтобы снова следовать Conquest of Azeroth. Поиск находит все ключи его файлов.",
+                "Мастер настройки записывает только то, что вы меняете: ваши собственные значения сохраняются. Если шаг не удался, он сообщает об этом и предлагает повторить.",
+                "Импорт профиля больше не меняет, кто может подключиться к вашему серверу.",
+                "«Отмена» на карточке аддона действительно отменяет, а кнопка настроек мира больше не теряет несохранённые изменения.",
+                "Обновление данных карт сервера также заново строит навигацию карт, изменённых патчем игры.",
+                "Основные кнопки и мелкий серый текст легче читать.",
+                "Праздничное оформление с 20 декабря по 2 января. Его можно отключить в настройках лаунчера."
+            ],
+            "zh": [
+                "服务器设置新增“与您的公会一起玩”页面：多少公会机器人与您同时在线、他们是否加入您的地下城查找器队伍、哪些公会不参加模拟团队副本。适用于所有类型的国度。新设置需要 CoA Bots 3.6.1。",
+                "首页的机器人语言菜单新增 Deutsch（CoA Bots 3.6.1）。更换语言需要重启世界，启动器现在会提示。",
+                "国度的设置页面新增“仅此国度”列表：显示该国度自己保留的每个值，并可一键恢复跟随 Conquest of Azeroth。搜索可找到其文件中的所有键。",
+                "设置向导只写入您更改的内容：您自己设置的值会保留。如果某一步失败，它会说明并提供重试。",
+                "导入配置不再更改谁可以加入您的服务器。",
+                "插件卡片上的“取消”现在真正取消，国度的“设置”按钮不再丢失未保存的更改。",
+                "更新服务器地图数据时，也会重建被游戏补丁更改的地图的导航数据。",
+                "主要按钮和灰色小字更易阅读。",
+                "12 月 20 日至 1 月 2 日的节日外观。可在启动器设置中关闭。"
+            ]
+        }
+    },
+    {
         "version": "0.6.3",
         "title": {
             "en": "Reset the world on every realm, realm files you can edit",
@@ -15,7 +70,7 @@
                 "The setup wizard now keeps 0 random bots (a world with only your own alts) and offers it: before, it read 0 as 500 and wrote 500 back when you applied it.",
                 "A Config files button on every realm, the Conquest of Azeroth one included, opens the folder that realm's server really reads (for Conquest of Azeroth: CoA-Bots\\Core\\configs).",
                 "Dungeon Clear can now be switched on for Warcraft Reborn, Wildcard and Dawnrise realms. It is off by default there and still experimental.",
-                "Updating the map data of the server after a game patch no longer removes the collision data of maps your game does not have (Akhen City Ruins and Road to De Other Side, laid by CoA Bots 3.6.0): without them, bots walked through walls there."
+                "Updating the map data of the server after a game patch no longer removes the collision data of Akhen City Ruins and Road to De Other Side, laid by CoA Bots 3.6.0, when your game client is older and does not have these maps: without them, bots walked through walls there."
             ],
             "fr": [
                 "Remettre le monde à neuf marche aussi sur le royaume Conquest of Azeroth, plus seulement sur les autres royaumes : une aventure toute neuve, depuis zéro. Tout le serveur est d’abord sauvegardé (Réglages, Sauvegardes), vous retapez le nom du royaume pour confirmer, et les comptes de jeu et les réglages sont gardés.",
@@ -24,7 +79,7 @@
                 "L’assistant de réglage garde maintenant 0 bot aléatoire (un monde avec seulement vos alts) et le propose : avant, il lisait 0 comme 500 et réécrivait 500 quand vous l’appliquiez.",
                 "Un bouton Fichiers de config sur chaque royaume, Conquest of Azeroth compris, ouvre le dossier que le serveur de ce royaume lit vraiment (pour Conquest of Azeroth : CoA-Bots\\Core\\configs).",
                 "Dungeon Clear peut maintenant être activé sur les royaumes Warcraft Reborn, Wildcard et Dawnrise. Il y est désactivé par défaut et reste expérimental.",
-                "Mettre à jour les données de cartes du serveur après un patch du jeu n’efface plus les données de collision des cartes que votre jeu n’a pas (Akhen City Ruins et Road to De Other Side, posées par CoA Bots 3.6.0) : sans elles, les bots y traversaient les murs."
+                "Mettre à jour les données de cartes du serveur après un patch du jeu n’efface plus les données de collision d’Akhen City Ruins et de Road to De Other Side, posées par CoA Bots 3.6.0, quand votre jeu est plus ancien et n’a pas ces cartes : sans elles, les bots y traversaient les murs."
             ],
             "ru": [
                 "Сброс мира теперь работает и на мире Conquest of Azeroth, а не только на других мирах: совершенно новое приключение с нуля. Сначала сохраняется весь сервер (Настройки, Резервные копии), вы вводите имя мира для подтверждения, игровые учётные записи и настройки сохраняются.",
@@ -33,7 +88,7 @@
                 "Мастер настройки теперь сохраняет 0 случайных ботов (мир только с вашими альтами) и предлагает этот вариант: раньше он читал 0 как 500 и записывал 500 при применении.",
                 "Кнопка «Файлы конфигурации» у каждого мира, включая Conquest of Azeroth, открывает папку, которую действительно читает сервер этого мира (для Conquest of Azeroth: CoA-Bots\\Core\\configs).",
                 "Dungeon Clear теперь можно включить на мирах Warcraft Reborn, Wildcard и Dawnrise. Там он по умолчанию выключен и пока экспериментальный.",
-                "Обновление данных карт сервера после патча игры больше не удаляет данные столкновений карт, которых нет в вашей игре (Akhen City Ruins и Road to De Other Side, добавленные CoA Bots 3.6.0): без них боты проходили там сквозь стены."
+                "Обновление данных карт сервера после патча игры больше не удаляет данные столкновений карт Akhen City Ruins и Road to De Other Side, добавленные CoA Bots 3.6.0, если ваш клиент старее и не содержит этих карт: без них боты проходили там сквозь стены."
             ],
             "zh": [
                 "“重置世界”现在也适用于 Conquest of Azeroth 国度，而不仅是其他国度：从零开始的全新冒险。会先保存整个服务器（设置，备份），你需要再次输入国度名称确认，游戏账号和设置都会保留。",
@@ -42,7 +97,7 @@
                 "设置向导现在会保留 0 个随机机器人（只有您自己的小号的世界）并提供此选项：以前它把 0 读作 500，并在应用时写回 500。",
                 "每个国度（包括 Conquest of Azeroth）都有“配置文件”按钮，可打开该国度服务器真正读取的文件夹（Conquest of Azeroth 为 CoA-Bots\\Core\\configs）。",
                 "现在可以在 Warcraft Reborn、Wildcard 和 Dawnrise 国度上开启 Dungeon Clear。它在那里默认关闭，仍为实验性功能。",
-                "游戏补丁后更新服务器的地图数据时，不再删除您的游戏中没有的地图的碰撞数据（Akhen City Ruins 和 Road to De Other Side，由 CoA Bots 3.6.0 提供）：没有这些数据时，机器人会在那里穿墙。"
+                "游戏补丁后更新服务器的地图数据时，如果您的游戏客户端较旧、没有 Akhen City Ruins 和 Road to De Other Side 这两张地图，不再删除 CoA Bots 3.6.0 提供的碰撞数据：没有这些数据时，机器人会在那里穿墙。"
             ]
         }
     },
