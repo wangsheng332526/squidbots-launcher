@@ -1,7 +1,7 @@
 {
  "from": "0.3.59",
  "next": "0.6.4",
- "catalog": "591d673504eb5d36",
+ "catalog": "4400b8c9305618d8",
  "keys": {
   "worldserver.conf|CharactersPerRealm": {
    "added": "0.4.0"
@@ -1174,10 +1174,31 @@
   "worldserver.conf|Aura.OwnerFastPath": {
    "added": "0.6.2"
   },
+  "worldserver.conf|CreatureZoneLeash": {
+   "added": "0.6.4"
+  },
+  "mod_dungeon_clear.conf|DungeonClear.DungeonQueueFill.WorldBots": {
+   "added": "0.6.4"
+  },
+  "mod_dungeon_clear.conf|DungeonClear.DungeonQueueFill.PreferGuild": {
+   "added": "0.6.4"
+  },
+  "mod_dungeon_clear.conf|DungeonClear.DungeonQueueFill.WorldBotCooldown": {
+   "added": "0.6.4"
+  },
+  "playerbots.conf|AiPlayerbot.CoaLfgRoleMinGear": {
+   "added": "0.6.4"
+  },
   "playerbots.conf|AiPlayerbot.CoaWorld.SimExcludeGuilds": {
    "added": "0.6.4"
   },
   "playerbots.conf|AiPlayerbot.CoaWorld.SimExcludeBots": {
+   "added": "0.6.4"
+  },
+  "playerbots.conf|AiPlayerbot.CoaWorld.SimGuildGroups": {
+   "added": "0.6.4"
+  },
+  "playerbots.conf|AiPlayerbot.CoaWorld.Guilds.PlayerGuildSwapPerMinute": {
    "added": "0.6.4"
   },
   "playerbots.conf|AiPlayerbot.CoaWorld.LfgBotLevelWindow": {

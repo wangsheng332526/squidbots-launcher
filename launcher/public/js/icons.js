@@ -1,6 +1,7 @@
 'use strict';
 // Line icons drawn for this launcher (24x24, stroke = currentColor).
 const ICONS = {
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19c0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5M15.5 5.3a3 3 0 0 1 0 5.4M17 13.9c2.1.7 3.5 2.6 3.5 5.1"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   home: '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
   news: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',

@@ -497,6 +497,54 @@
    }
   },
   {
+   "key": "CreatureZoneLeash",
+   "file": "worldserver.conf",
+   "group": "realm",
+   "kind": "choice",
+   "when": "restart",
+   "choices": [
+    {
+     "value": "0",
+     "label": {
+      "en": "Never",
+      "fr": "Jamais",
+      "ru": "Никогда",
+      "zh": "从不"
+     }
+    },
+    {
+     "value": "1",
+     "label": {
+      "en": "Elites, rares and bosses",
+      "fr": "Élites, rares et boss",
+      "ru": "Элитные, редкие и боссы",
+      "zh": "精英、稀有和首领"
+     }
+    },
+    {
+     "value": "2",
+     "label": {
+      "en": "All creatures",
+      "fr": "Toutes les créatures",
+      "ru": "Все существа",
+      "zh": "所有生物"
+     }
+    }
+   ],
+   "label": {
+    "en": "Creatures go home when pulled out of their zone",
+    "fr": "Les créatures rentrent si on les attire hors de leur zone",
+    "ru": "Существа возвращаются, если увести их из зоны",
+    "zh": "生物被拉出区域时返回"
+   },
+   "help": {
+    "en": "Even while they are attacked. Guards, escorts and dungeons are not affected.",
+    "fr": "Même pendant qu'on les attaque. Les gardes, les escortes et les donjons ne sont pas concernés.",
+    "ru": "Даже когда их атакуют. Стражи, сопровождение и подземелья не затронуты.",
+    "zh": "即使正在被攻击。守卫、护送和地下城不受影响。"
+   }
+  },
+  {
    "key": "AllowTwoSide.Interaction.Chat",
    "file": "worldserver.conf",
    "group": "realm",
@@ -2249,6 +2297,139 @@
     "fr": "Nouveau en 3.3. Vrais joueurs seulement, bots non comptés. 0 = jamais en automatique. 5 par défaut.",
     "ru": "Новое в 3.3. Только настоящие игроки, боты не считаются. 0 = никогда автоматически. По умолчанию 5.",
     "zh": "3.3 新增。只计真实玩家，不计机器人。0 = 从不自动。默认 5。"
+   }
+  },
+  {
+   "key": "DungeonClear.DungeonQueueFill.WorldBots",
+   "file": "mod_dungeon_clear.conf",
+   "group": "dungeonclear",
+   "kind": "choice",
+   "when": "restart",
+   "default": "0",
+   "needsDist": true,
+   "since": "3.6.1",
+   "choices": [
+    {
+     "value": "0",
+     "label": {
+      "en": "Bots made for the dungeon",
+      "fr": "Des bots créés pour le donjon",
+      "ru": "Боты, созданные для подземелья",
+      "zh": "为地下城生成的机器人"
+     }
+    },
+    {
+     "value": "1",
+     "label": {
+      "en": "Your guild first",
+      "fr": "Votre guilde d'abord",
+      "ru": "Сначала ваша гильдия",
+      "zh": "优先您的公会"
+     }
+    },
+    {
+     "value": "2",
+     "label": {
+      "en": "Your guild, then any online bot of your faction",
+      "fr": "Votre guilde, puis tout bot en ligne de votre faction",
+      "ru": "Ваша гильдия, затем любой бот вашей фракции в сети",
+      "zh": "您的公会，然后是本阵营任意在线机器人"
+     }
+    }
+   ],
+   "label": {
+    "en": "Who joins you in the Dungeon Finder",
+    "fr": "Qui vous rejoint dans la recherche de donjon",
+    "ru": "Кто присоединяется к вам в поиске подземелий",
+    "zh": "地下城查找器中谁加入您"
+   },
+   "help": {
+    "en": "Bots of your guild come as they are: own level, gear and talents. A role nobody free can take goes to a bot made for the dungeon.",
+    "fr": "Les bots de votre guilde viennent tels quels : leur niveau, leur équipement, leurs talents. Un rôle que personne de libre ne peut tenir va à un bot créé pour le donjon.",
+    "ru": "Боты вашей гильдии приходят как есть: со своим уровнем, экипировкой и талантами. Роль, которую некому занять, достаётся боту, созданному для подземелья.",
+    "zh": "公会机器人保持原样加入：自己的等级、装备和天赋。无人可担任的职责由为地下城生成的机器人担任。"
+   }
+  },
+  {
+   "key": "DungeonClear.DungeonQueueFill.PreferGuild",
+   "file": "mod_dungeon_clear.conf",
+   "group": "dungeonclear",
+   "kind": "quoted",
+   "when": "restart",
+   "default": "",
+   "needsDist": true,
+   "since": "3.6.1",
+   "offWhen": {
+    "key": "DungeonClear.DungeonQueueFill.WorldBots",
+    "values": [
+     "0"
+    ]
+   },
+   "label": {
+    "en": "A second guild to ask",
+    "fr": "Une deuxième guilde à appeler",
+    "ru": "Вторая гильдия, которую звать",
+    "zh": "第二优先公会"
+   },
+   "help": {
+    "en": "The exact name of a guild whose online bots are asked after yours. Empty: none.",
+    "fr": "Le nom exact d'une guilde dont les bots en ligne sont appelés après la vôtre. Vide : aucune.",
+    "ru": "Точное название гильдии, чьих ботов в сети зовут после вашей. Пусто: никакой.",
+    "zh": "在您的公会之后询问其在线机器人的公会全名。留空：无。"
+   }
+  },
+  {
+   "key": "DungeonClear.DungeonQueueFill.WorldBotCooldown",
+   "file": "mod_dungeon_clear.conf",
+   "group": "dungeonclear",
+   "kind": "int",
+   "when": "restart",
+   "default": "600",
+   "min": 0,
+   "max": 86400,
+   "needsDist": true,
+   "since": "3.6.1",
+   "offWhen": {
+    "key": "DungeonClear.DungeonQueueFill.WorldBots",
+    "values": [
+     "0"
+    ]
+   },
+   "label": {
+    "en": "Rest between two dungeons for the same bot (seconds)",
+    "fr": "Repos d'un même bot entre deux donjons (secondes)",
+    "ru": "Отдых одного бота между подземельями (секунды)",
+    "zh": "同一机器人两次地下城之间的休息（秒）"
+   },
+   "help": {
+    "en": "So that a busy queue does not empty a guild. 600 is 10 minutes.",
+    "fr": "Pour qu'une file chargée ne vide pas une guilde. 600 = 10 minutes.",
+    "ru": "Чтобы загруженная очередь не опустошала гильдию. 600 — это 10 минут.",
+    "zh": "避免繁忙的队列抽空公会。600 即 10 分钟。"
+   }
+  },
+  {
+   "key": "AiPlayerbot.CoaLfgRoleMinGear",
+   "file": "playerbots.conf",
+   "group": "behaviour",
+   "kind": "int",
+   "when": "restart",
+   "default": "3",
+   "min": 0,
+   "max": 10,
+   "needsDist": true,
+   "since": "3.6.1",
+   "label": {
+    "en": "Gear a bot needs to queue as tank or healer (pieces)",
+    "fr": "Équipement requis pour qu'un bot s'inscrive en tank ou soigneur (pièces)",
+    "ru": "Экипировка бота для роли танка или лекаря (предметов)",
+    "zh": "机器人以坦克或治疗身份排队所需装备（件）"
+   },
+   "help": {
+    "en": "With fewer pieces, a bot that queues on its own comes as a damage dealer. 0: no check.",
+    "fr": "Avec moins de pièces, un bot qui s'inscrit seul vient en dégâts. 0 : pas de vérification.",
+    "ru": "Если предметов меньше, бот, вставший в очередь сам, идёт бойцом. 0: без проверки.",
+    "zh": "装备更少时，自行排队的机器人将担任输出。0：不检查。"
    }
   },
   {

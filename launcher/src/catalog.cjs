@@ -87,6 +87,8 @@ function build(base = BASE, living = LIVING) {
     if (option.classic === false) setting.notClassic = true;
     // needsDist: shown only when the installed .dist of its file knows the key (a CoA Bots too old would ignore it).
     if (option.needsDist === true) setting.needsDist = true;
+    // since: the CoA Bots version that brings the key, said on the « Play with your guild » page before it.
+    if (option.since !== undefined) setting.since = String(option.since);
     // hidden: checked and kept in the manifest, not shown to the players yet (a feature waiting for a decision).
     if (option.hidden === true) { hiddenSettings.push(setting); continue; }
     settings.push(setting);

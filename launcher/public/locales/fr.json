@@ -2119,5 +2119,12 @@
   "addon.otherFolder": "Choisir un autre dossier",
   "wizard.failedTitle": "La configuration s'est arrêtée avant la fin",
   "wizard.failedText": "La ligne en rouge dit pourquoi. Ce qui est coché au-dessus est fait : réessayez pour finir le reste.",
-  "wizard.retry": "Réessayer"
+  "wizard.retry": "Réessayer",
+  "guild.title": "Jouer avec votre guilde",
+  "guild.lead": "Votre guilde, avec des bots dedans : qui est en ligne avec vous, qui vient dans vos donjons, ce qu'ils font sans vous.",
+  "guild.online": "Votre guilde en ligne",
+  "guild.dungeons": "Les donjons avec votre guilde",
+  "guild.alone": "Ce que les guildes font seules",
+  "guild.factions": "Alliance et Horde ensemble",
+  "conf.comesWith": "Arrive avec CoA Bots {version}"
 }

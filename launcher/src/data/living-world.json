@@ -1509,7 +1509,8 @@
     "fr": "Noms de guildes séparés par des virgules, par exemple : My Guild, Kel'Thuzad's Own. Leurs bots peuvent toujours faire des raids et des donjons avec vous. Vide : aucune.",
     "ru": "Названия гильдий через запятую, например: My Guild, Kel'Thuzad's Own. Их боты по-прежнему могут ходить в рейды и подземелья с вами. Пусто: ни одной.",
     "zh": "公会名称，用逗号分隔，例如：My Guild, Kel'Thuzad's Own。它们的机器人仍可与您一起进行团队副本和地下城。留空：无。"
-   }
+   },
+   "since": "3.6.1"
   },
   {
    "file": "playerbots.conf",
@@ -1531,6 +1532,30 @@
     "fr": "Noms de personnages séparés par des virgules. Ces bots peuvent toujours faire des raids et des donjons avec vous. Vide : aucun.",
     "ru": "Имена персонажей через запятую. Эти боты по-прежнему могут ходить в рейды и подземелья с вами. Пусто: ни одного.",
     "zh": "角色名称，用逗号分隔。这些机器人仍可与您一起进行团队副本和地下城。留空：无。"
+   },
+   "since": "3.6.1"
+  },
+  {
+   "key": "AiPlayerbot.CoaWorld.SimGuildGroups",
+   "file": "playerbots.conf",
+   "group": "lw-population",
+   "type": "bool",
+   "default": 1,
+   "when": "restart",
+   "classic": false,
+   "needsDist": true,
+   "since": "3.6.1",
+   "label": {
+    "en": "Bots of one guild raid and run dungeons together",
+    "fr": "Les bots d'une même guilde font leurs raids et donjons ensemble",
+    "ru": "Боты одной гильдии ходят в рейды и подземелья вместе",
+    "zh": "同一公会的机器人一起进行团队副本和地下城"
+   },
+   "help": {
+    "en": "In their simulated runs, like a rival guild. Off: the groups are mixed, as before.",
+    "fr": "Dans leurs sorties simulées, comme une guilde rivale. Désactivé : les groupes sont mélangés, comme avant.",
+    "ru": "В симулируемых походах, как гильдия-соперник. Выключено: группы смешанные, как раньше.",
+    "zh": "在模拟活动中像竞争公会一样行动。关闭：与以前一样混合组队。"
    }
   },
   {
@@ -4709,9 +4734,9 @@
    },
    "label": {
     "en": "Your guild's bots online with you",
-    "fr": "Les bots de ta guilde en ligne avec toi",
+    "fr": "Les bots de votre guilde en ligne avec vous",
     "ru": "Боты вашей гильдии онлайн вместе с вами",
-    "zh": "你的公会机器人与你同时在线"
+    "zh": "您的公会机器人与您同时在线"
    },
    "help": {
     "en": "With the online/offline rotation: while a real member of a guild is online, its bot members log in first and log out last.",
@@ -4737,9 +4762,46 @@
    },
    "label": {
     "en": "Share of your guild's bots online with you (%)",
-    "fr": "Part des bots de ta guilde en ligne avec toi (%)",
+    "fr": "Part des bots de votre guilde en ligne avec vous (%)",
     "ru": "Доля ботов вашей гильдии онлайн с вами (%)",
-    "zh": "与你同时在线的公会机器人比例（%）"
+    "zh": "与您同时在线的公会机器人比例（%）"
+   },
+   "help": {
+    "en": "100: all of them. They come when you log in and leave last.",
+    "fr": "100 : tous. Ils arrivent quand vous vous connectez et partent en dernier.",
+    "ru": "100: все. Они входят вместе с вами и выходят последними.",
+    "zh": "100：全部。您上线时他们上线，并最后下线。"
+   }
+  },
+  {
+   "key": "AiPlayerbot.CoaWorld.Guilds.PlayerGuildSwapPerMinute",
+   "file": "playerbots.conf",
+   "group": "lw-social",
+   "type": "int",
+   "default": 20,
+   "min": 0,
+   "max": 200,
+   "when": "restart",
+   "classic": false,
+   "needsDist": true,
+   "since": "3.6.1",
+   "idleWhen": {
+    "key": "AiPlayerbot.CoaWorld.Guilds.PlayerGuildOnline",
+    "values": [
+     0
+    ]
+   },
+   "label": {
+    "en": "How fast your guild's bots log in (bots per minute)",
+    "fr": "Vitesse d'arrivée des bots de votre guilde (bots par minute)",
+    "ru": "Как быстро входят боты вашей гильдии (ботов в минуту)",
+    "zh": "公会机器人的上线速度（每分钟）"
+   },
+   "help": {
+    "en": "When you log in, each one takes the place of another online bot: the number of bots stays the same. 0: they come only with the normal rotation.",
+    "fr": "Quand vous vous connectez, chacun prend la place d'un autre bot en ligne : le nombre de bots ne change pas. 0 : ils arrivent seulement avec la rotation normale.",
+    "ru": "Когда вы входите в игру, каждый занимает место другого бота в сети: общее число ботов не меняется. 0: они входят только при обычной ротации.",
+    "zh": "您上线时，每个机器人会顶替另一个在线机器人，机器人总数不变。0：仅随正常轮换上线。"
    }
   },
   {
@@ -4863,7 +4925,8 @@
     "fr": "0 : comme avant (2 niveaux d'écart, puis 5 après 2 minutes). 1 à 80 : cet écart dès le départ. -1 : tout niveau que le donjon accepte.",
     "ru": "0: как раньше (в пределах 2 уровней, через 2 минуты — 5). От 1 до 80: столько уровней с самого начала. -1: любой уровень, допустимый в подземелье.",
     "zh": "0：与以前相同（相差 2 级以内，2 分钟后放宽到 5 级）。1 到 80：从一开始就允许相差这么多级。-1：地下城允许的任何等级。"
-   }
+   },
+   "since": "3.6.1"
   },
   {
    "key": "AiPlayerbot.CoaMind.Enable",
@@ -7493,6 +7556,7 @@
     "zh": "在你现有的服务器上开启所有鲜活世界功能（角色保留）：机器人会生活、聊天、旅行、交易并更会战斗，还有世界事件。不加“Bot”姓氏。"
    },
    "changes": {
+    "AiPlayerbot.CoaWorld.SimGuildGroups": 1,
     "AiPlayerbot.CoaWorld.Invasions.Enable": 1,
     "AiPlayerbot.CoaWorld.Invasions.Scourge.Enable": 1,
     "AiPlayerbot.CoaWorld.Invasions.Legion.Enable": 1,

@@ -2119,5 +2119,12 @@
   "addon.otherFolder": "选择其他文件夹",
   "wizard.failedTitle": "设置在完成前停止了",
   "wizard.failedText": "红色的一行说明了原因。上面已打勾的部分已完成：重试即可完成其余部分。",
-  "wizard.retry": "重试"
+  "wizard.retry": "重试",
+  "guild.title": "与您的公会一起玩",
+  "guild.lead": "您的公会与其中的机器人：谁与您同时在线、谁陪您下地下城、您不在时他们做什么。",
+  "guild.online": "公会在线",
+  "guild.dungeons": "与公会一起下地下城",
+  "guild.alone": "公会自行进行的活动",
+  "guild.factions": "联盟与部落同行",
+  "conf.comesWith": "随 CoA Bots {version} 推出"
 }

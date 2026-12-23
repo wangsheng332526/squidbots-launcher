@@ -260,9 +260,13 @@ class ServerConfig {
       }
       return !!distCache.get(setting.file)?.get(setting.key);
     };
-    const settings = [];
+    const settings = [], upcoming = [];
     for (const setting of CATALOG.settings) {
-      if ((setting.needsDist || CATALOG.groups.find(group => group.id === setting.group)?.needsDist) && !(await distKnows(setting))) continue;
+      if ((setting.needsDist || CATALOG.groups.find(group => group.id === setting.group)?.needsDist) && !(await distKnows(setting))) {
+        // The key of a newer CoA Bots: said greyed where the player looks for it, never written.
+        if (setting.since && files.some(item => item.id === setting.file)) upcoming.push(setting);
+        continue;
+      }
       const values = await valuesOf(setting.file);
       let current = values?.get(setting.key);
       // A setting of a newer core, absent from a file updated from an older one: shown at its default, its line written
@@ -292,6 +296,7 @@ class ServerConfig {
       sections: CATALOG.sections || [],
       when: CATALOG.when,
       settings,
+      upcoming,
       // A recipe shows when the keys it needs are there (all of them unless it names its own); the others it sets are
       // left out on an older package.
       recipes: CATALOG.recipes.filter(recipe => (recipe.needs || Object.keys(recipe.changes)).every(key => settings.some(setting => setting.key === key))),
