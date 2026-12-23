@@ -2111,5 +2111,8 @@
   "conf.lockedLauncher": "由启动器为此国度写入。",
   "realms.ownTab": "仅此国度",
   "realms.ownRemove": "移除",
-  "realms.ownLead": "此国度自己保留的值（在这里或其文件中设置）。其余一切跟随 Conquest of Azeroth。"
+  "realms.ownLead": "此国度自己保留的值（在这里或其文件中设置）。其余一切跟随 Conquest of Azeroth。",
+  "season.merry": "圣诞快乐",
+  "season.newYear": "新年快乐",
+  "settings.seasonal": "节日装饰（12 月 20 日至 1 月 2 日）"
 }

@@ -49,6 +49,7 @@ const LOGO = (() => {
     <path class="lg-brow" d="M153 43 Q164 37 174 45" /><path class="lg-brow" d="M207 43 Q196 37 186 45" />
     <g class="lg-eye"><ellipse class="lg-socket" cx="165" cy="54" rx="9" ry="8.5" /><ellipse class="lg-iris" cx="165" cy="54" rx="6.5" ry="6.5" /><ellipse class="lg-pupil" cx="165" cy="54" rx="5.2" ry="1.7" /><circle class="lg-glint" cx="162.5" cy="51.5" r="1.4" /></g>
     <g class="lg-eye"><ellipse class="lg-socket" cx="195" cy="54" rx="9" ry="8.5" /><ellipse class="lg-iris" cx="195" cy="54" rx="6.5" ry="6.5" /><ellipse class="lg-pupil" cx="195" cy="54" rx="5.2" ry="1.7" /><circle class="lg-glint" cx="192.5" cy="51.5" r="1.4" /></g>
+    <g class="season-hat"><path fill="#b23a48" stroke="#4d1219" stroke-width="1.200" d="M143 25 C146 5 166 -6 187 -5 C209 -4 226 8 235 33 C229 29 224 26 218 26 C196 14 166 14 143 25 Z"/><path fill="#8f2c39" d="M206 2 C219 9 229 19 235 33 C229 29 224 26 218 26 C217 17 213 9 206 2 Z"/><path fill="#f4fbfc" stroke="#9fb9c2" stroke-width=".8" d="M138 31 C136 25 140 21 145 20 C168 9 194 9 216 20 C222 22 223 28 219 31 C216 34 212 33 209 31 C190 23 168 23 150 31 C146 34 140 35 138 31 Z"/><circle cx="236" cy="37" r="6.500" fill="#f4fbfc" stroke="#9fb9c2" stroke-width=".8"/></g>
     <text class="lg-name" x="180" y="106" text-anchor="middle">SQUIDBOTS</text>
     <g class="lg-front">${mirrored(side(frontArms, false))}</g>
   </svg>`;

@@ -199,7 +199,7 @@ App.actions['whats-new-discord'] = () => { App.api.openDiscord().catch(() => {})
   $('#win-max').innerHTML = icon('maximize');
   $('#win-close').innerHTML = icon('close');
   const data = await App.api.bootstrap();
-  Object.assign(App.state, { config: data.config, settings: data.settings, client: data.client, version: data.version, launcherUpdate: data.launcherUpdate, settingsSince: data.settingsSince || [] });
+  Object.assign(App.state, { config: data.config, settings: data.settings, client: data.client, version: data.version, launcherUpdate: data.launcherUpdate, settingsSince: data.settingsSince || [], smoke: data.smoke === true });
   applyTheme(data.settings.theme);
   await loadLocale(data.settings.language);
   $('#settings-button').title = t('settings.title', 'Settings');
@@ -211,6 +211,7 @@ App.actions['whats-new-discord'] = () => { App.api.openDiscord().catch(() => {})
   subscribe();
   App.state.tab = data.config.edition === 'server' ? 'home' : data.settings.startPage === 'server' && data.config.server ? 'server' : 'play';
   App.render();
+  Season.apply();
   document.body.classList.add('ready');
   probeRealm();
   setInterval(probeRealm, 30 * 1000);

@@ -2111,5 +2111,8 @@
   "conf.lockedLauncher": "Écrit par le launcher pour ce royaume.",
   "realms.ownTab": "Propre à ce royaume",
   "realms.ownRemove": "Retirer",
-  "realms.ownLead": "Ce que ce royaume garde pour lui, réglé ici ou dans ses fichiers. Tout le reste suit Conquest of Azeroth."
+  "realms.ownLead": "Ce que ce royaume garde pour lui, réglé ici ou dans ses fichiers. Tout le reste suit Conquest of Azeroth.",
+  "season.merry": "Joyeux Noël",
+  "season.newYear": "Bonne année",
+  "settings.seasonal": "Décor de fêtes (du 20 décembre au 2 janvier)"
 }

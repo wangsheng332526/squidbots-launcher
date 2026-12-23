@@ -276,6 +276,7 @@ function showSettings() {
     <div class="field"><span>${esc(t('settings.language', 'Language'))}</span><select id="language" data-setting="language">${['fr', 'en', 'ru', 'zh'].map(lang).join('')}</select></div>
     ${game ? check('set-min', 'minimizeOnLaunch', t('settings.minimize', 'Minimize the launcher when the game starts')) : ''}
     ${check('set-motion', 'reduceMotion', t('settings.motion', 'Still background (no animation)'))}
+    ${game ? '' : check('set-season', 'seasonal', t('settings.seasonal', 'Holiday look (20 December to 2 January)'))}
     ${game ? check('set-addons', 'autoCheckAddons', t('settings.autoAddons', 'Look for addon updates at start')) : ''}
     ${game ? '' : `<h3>${icon('layers')}${esc(t('settings.background', 'Background and server'))}</h3>
     ${check('set-tray', 'trayOnClose', t('settings.tray', 'Closing the window keeps the launcher in the notification area (near the clock)'))}
@@ -309,6 +310,7 @@ document.addEventListener('change', event => {
     App.state.settings = await App.api.saveSettings({ [key]: value });
     if (key === 'language') { await loadLocale(value); App.render(); showSettings(); }
     if (key === 'reduceMotion') Ocean.setStill(value);
+    if (key === 'seasonal') Season.apply();
     if (key === 'advancedSettings') App.refresh('server');
     // The beta list is read (or left) at once: the home page shows what this changes.
     if (key === 'betaUpdates') App.api.updateRefresh().then(state => { if (state) App.state.update.state = state; }).catch(() => {});

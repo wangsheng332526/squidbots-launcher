@@ -1,0 +1,16 @@
+/* Holiday look (user 23/12: B, the garland), 20 December to 2 January. Nothing applies without <html data-season>.
+   Loaded last. Drawings are our own SVG in data: URLs; nothing moves. */
+.season-note, .logo .season-hat { display: none; }
+
+:root[data-season] { --season-snow: #f4fbfc; --season-green-2: #3f9b6a; }
+
+/* The greeting: on the « Join Discord / Bots help » line of the home page, on the left, where nothing is. */
+:root[data-season] .season-note { display: inline-flex; align-items: center; gap: 8px; position: absolute; top: -42px; left: 0; height: 28px; padding: 0 14px 0 10px; border-radius: 999px; font: 600 13px var(--body, "Segoe UI", sans-serif); white-space: nowrap; pointer-events: none; }
+.season-note svg { width: 16px; height: 16px; flex: none; }
+
+/* The garland hangs under the top bar, behind the logo. It takes no click. */
+:root[data-season] .topbar::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; pointer-events: none; background-repeat: repeat-x; background-position: 0 0; }
+
+:root[data-season] .season-note { color: var(--season-snow); background: #12261c; border: 1px solid var(--season-green-2); }
+:root[data-season] .topbar::after { height: 18px; background-size: 150px 18px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 18'%3E%3Cpath d='M0 1c25 9 50 9 75 0 25 9 50 9 75 0' fill='none' stroke='%233f9b6a' stroke-width='1.800'/%3E%3Cg stroke='%2302070a' stroke-width='.6'%3E%3Cpath fill='%23f0cf86' d='M19 6.500h4c1.600 3 1.400 7-2 8.500-3.400-1.500-3.600-5.500-2-8.500z'/%3E%3Cpath fill='%236fcf97' d='M53 6.500h4c1.600 3 1.400 7-2 8.500-3.400-1.500-3.600-5.500-2-8.500z'/%3E%3Cpath fill='%23cfeef5' d='M94 6.500h4c1.600 3 1.400 7-2 8.500-3.400-1.500-3.600-5.500-2-8.500z'/%3E%3Cpath fill='%23f0cf86' d='M128 6.500h4c1.600 3 1.400 7-2 8.500-3.400-1.500-3.600-5.500-2-8.500z'/%3E%3C/g%3E%3C/svg%3E"); }
+:root[data-season] .logo .season-hat { display: inline; }
