@@ -2114,5 +2114,6 @@
   "realms.ownLead": "此国度自己保留的值（在这里或其文件中设置）。其余一切跟随 Conquest of Azeroth。",
   "season.merry": "圣诞快乐",
   "season.newYear": "新年快乐",
-  "settings.seasonal": "节日装饰（12 月 20 日至 1 月 2 日）"
+  "settings.seasonal": "节日装饰（12 月 20 日至 1 月 2 日）",
+  "profile.networkKept": "“谁可以加入”不会被导入：此服务器保持原样。如需更改，请在主页上修改。"
 }

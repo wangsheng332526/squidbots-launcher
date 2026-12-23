@@ -1472,11 +1472,11 @@ async function importProfileDialog() {
   }
   const label = entry => { const curated = conf.settings.find(setting => setting.file === entry.file && setting.key === entry.key); return curated ? loc(curated.label) : entry.key; };
   const rows = changes.slice(0, 200).map(entry => `<li><strong>${esc(label(entry))}</strong> <span class="muted">${esc(entry.file)}</span><br><code>${esc(entry.from)}</code> → <code>${esc(entry.value)}</code></li>`).join('');
-  const body = `<p>${esc(t('profile.importIntro', '{name}: {n} value(s) differ from this server. They are prepared, not saved: check them, then Save.', { name: profile.name, n: changes.length }))}</p>${changes.length ? `<ul class="profile-diff">${rows}</ul>` : ''}${missing.length ? `<p class="muted small">${esc(t('profile.importMissing', '{n} setting(s) of the profile do not exist on this server and are left out.', { n: missing.length }))}</p>` : ''}`;
+  const body = `<p>${esc(t('profile.importIntro', '{name}: {n} value(s) differ from this server. They are prepared, not saved: check them, then Save.', { name: profile.name, n: changes.length }))}</p>${changes.length ? `<ul class="profile-diff">${rows}</ul>` : ''}${missing.length ? `<p class="muted small">${esc(t('profile.importMissing', '{n} setting(s) of the profile do not exist on this server and are left out.', { n: missing.length }))}</p>` : ''}${profile.network ? `<p class="muted small">${esc(t('profile.networkKept', 'Who can join is not part of the import: it stays as it is on this server. Change it on the home page if you want.'))}</p>` : ''}`;
   if (!changes.length) { toast(t('profile.importSame', 'This profile has the same values as this server: nothing to change.'), 'success'); return; }
   if (!await confirmDialog({ title: t('profile.importTitle', 'Import this profile?'), body, confirm: t('profile.importGo', 'Prepare these values') })) return;
   for (const entry of changes) App.state.pending[pendingKey(entry.file, entry.key)] = { file: entry.file, key: entry.key, value: entry.value, kind: entry.kind };
-  if (profile.network) await App.api.saveNetwork(profile.network).catch(() => {});
+  // Never the network of the profile: an « open » one opened this server to other PCs without a word (audit B3, 23/12).
   App.refresh('server');
   toast(t('profile.imported', '{n} value(s) prepared: check them, then Save.', { n: changes.length }));
 }
