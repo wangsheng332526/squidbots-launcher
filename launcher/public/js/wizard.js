@@ -80,38 +80,40 @@ function wizardChanges(w) {
   const conf = App.state.conf;
   const recipe = id => conf.recipes.find(item => item.id === id)?.changes || {};
   const want = {};
+  // Only what the player changed in the wizard: a value it cannot show exactly (quest experience of its own, a lower
+  // minimum of bots…) stays as it is until its choice changes (audit B2, 23/12). Settings that go together go together.
+  const touched = (...fields) => fields.some(field => String(w[field]) !== String(w.initial[field]));
   // One setting: the bots keep their level and what they wear; only what comes next is self-loot or generated.
-  want['AiPlayerbot.CoaSelfFound'] = w.style === 'selfloot' ? '1' : '0';
-  Object.assign(want, { 'AiPlayerbot.MinRandomBots': String(w.bots), 'AiPlayerbot.MaxRandomBots': String(w.bots) });
-  if (w.around) Object.assign(want, { 'AiPlayerbot.EnablePeriodicOnlineOffline': '1', 'AiPlayerbot.OnlineSelection.FollowPlayerLevels': '1', 'AiPlayerbot.OnlineSelection.LevelWindow': '5' });
-  else want['AiPlayerbot.OnlineSelection.FollowPlayerLevels'] = '0';
-  for (const key of ['Rate.XP.Kill', 'Rate.XP.Quest', 'Rate.XP.Explore']) want[key] = String(w.xp);
-  want['AiPlayerbot.RandomBotXPRate'] = String(w.botXp);
-  if (w.pvp === 'pve') want['AiPlayerbot.CoaRulesetForBots'] = '0';
-  if (w.pvp === 'some') Object.assign(want, { 'AiPlayerbot.CoaRulesetForBots': '1', 'AiPlayerbot.CoaRulesetHighRiskPct': '30', 'AiPlayerbot.CoaRulesetWarModePct': '0' });
-  if (w.pvp === 'lots') Object.assign(want, { 'AiPlayerbot.CoaRulesetForBots': '1', 'AiPlayerbot.CoaRulesetHighRiskPct': '50' });
-  // Battlegrounds and arenas: started by the bots, or only when a player queues.
-  want['AiPlayerbot.RandomBotJoinBG'] = w.bgMode === 'off' ? '0' : '1';
-  want['AiPlayerbot.RandomBotAutoJoinBG'] = w.bgMode !== 'off' && (w.bgMode === 'auto' || w.arenaMode === 'auto') ? '1' : '0';
-  Object.assign(want, w.bgMode === 'auto' ? { 'AiPlayerbot.RandomBotAutoJoinBGWSCount': '1', 'AiPlayerbot.RandomBotAutoJoinBGABCount': '1' } : { 'AiPlayerbot.RandomBotAutoJoinBGWSCount': '0', 'AiPlayerbot.RandomBotAutoJoinBGABCount': '0' });
-  Object.assign(want, w.arenaMode === 'auto' && w.bgMode !== 'off' ? { 'AiPlayerbot.RandomBotAutoJoinBGRatedArena2v2Count': '1', 'AiPlayerbot.RandomBotAutoJoinBGRatedArena3v3Count': '1' } : { 'AiPlayerbot.RandomBotAutoJoinBGRatedArena2v2Count': '0', 'AiPlayerbot.RandomBotAutoJoinBGRatedArena3v3Count': '0' });
+  if (touched('style')) want['AiPlayerbot.CoaSelfFound'] = w.style === 'selfloot' ? '1' : '0';
+  if (touched('bots')) Object.assign(want, { 'AiPlayerbot.MinRandomBots': String(w.bots), 'AiPlayerbot.MaxRandomBots': String(w.bots) });
+  if (touched('around')) Object.assign(want, w.around ? { 'AiPlayerbot.EnablePeriodicOnlineOffline': '1', 'AiPlayerbot.OnlineSelection.FollowPlayerLevels': '1', 'AiPlayerbot.OnlineSelection.LevelWindow': '5' } : { 'AiPlayerbot.OnlineSelection.FollowPlayerLevels': '0' });
+  if (touched('xp')) for (const key of ['Rate.XP.Kill', 'Rate.XP.Quest', 'Rate.XP.Explore']) want[key] = String(w.xp);
+  if (touched('botXp')) want['AiPlayerbot.RandomBotXPRate'] = String(w.botXp);
+  if (touched('pvp')) Object.assign(want, { pve: { 'AiPlayerbot.CoaRulesetForBots': '0' }, some: { 'AiPlayerbot.CoaRulesetForBots': '1', 'AiPlayerbot.CoaRulesetHighRiskPct': '30', 'AiPlayerbot.CoaRulesetWarModePct': '0' }, lots: { 'AiPlayerbot.CoaRulesetForBots': '1', 'AiPlayerbot.CoaRulesetHighRiskPct': '50' } }[w.pvp]);
+  // Battlegrounds and arenas: started by the bots, or only when a player queues. They share a switch: written together.
+  if (touched('bgMode', 'arenaMode')) {
+    want['AiPlayerbot.RandomBotJoinBG'] = w.bgMode === 'off' ? '0' : '1';
+    want['AiPlayerbot.RandomBotAutoJoinBG'] = w.bgMode !== 'off' && (w.bgMode === 'auto' || w.arenaMode === 'auto') ? '1' : '0';
+    const bg = w.bgMode === 'auto' ? '1' : '0', arena = w.arenaMode === 'auto' && w.bgMode !== 'off' ? '1' : '0';
+    Object.assign(want, { 'AiPlayerbot.RandomBotAutoJoinBGWSCount': bg, 'AiPlayerbot.RandomBotAutoJoinBGABCount': bg, 'AiPlayerbot.RandomBotAutoJoinBGRatedArena2v2Count': arena, 'AiPlayerbot.RandomBotAutoJoinBGRatedArena3v3Count': arena });
+  }
   // The self-found preset sets its own share; elsewhere the wizard's choice.
-  want['AiPlayerbot.CoaSelfFoundBotsPercent'] = String(w.sfDungeons);
-  want['AiPlayerbot.RandomBotJoinLfg'] = w.lfg ? '1' : '0';
-  want['AiPlayerbot.Missions.Enable'] = w.missions ? '1' : '0';
-  if (w.missions) want['AiPlayerbot.Missions.MaxPerPlayer'] = String(w.missionCount);
-  want['AiPlayerbot.SyncQuestWithPlayer'] = w.questSync ? '1' : '0';
-  want['AiPlayerbot.GuildBankDeposit.Enable'] = w.guildBank ? '1' : '0';
-  want['CoA.CreatureScaling.Enable'] = w.scaling === 'ascension' ? '1' : '0';
-  want['CoaRaidDifficulty.BotMemberWeight'] = String(w.botWeight);
-  want['HighRisk.Losses'] = w.losses ? '1' : '0';
-  want['AiPlayerbot.BotTextLocale'] = String(w.lang);
-  Object.assign(want, { 'CoA.UnlockAllVanity': w.collect === 'all' ? '1' : '0', 'CoA.UnlockLocalAppearanceCatalog': w.collect === 'all' ? '1' : '0', 'CoA.AutoCollectAppearances': '1', 'CoA.LearnOwnedCompanions': '1' });
-  want['CoA.MaxRidingFromStart'] = w.riding ? '1' : '0';
-  want['CoA.CollectionsForBots'] = String(w.botColl);
-  want.InstantFlightPaths = w.flights ? '1' : '0';
-  want.StartPlayerMoney = String(w.money);
-  Object.assign(want, w.wear ? { 'DurabilityLoss.OnDeath': '10', 'DurabilityLoss.OnSpiritResurrect': '25' } : { 'DurabilityLoss.OnDeath': '0', 'DurabilityLoss.OnSpiritResurrect': '0' });
+  if (touched('sfDungeons')) want['AiPlayerbot.CoaSelfFoundBotsPercent'] = String(w.sfDungeons);
+  if (touched('lfg')) want['AiPlayerbot.RandomBotJoinLfg'] = w.lfg ? '1' : '0';
+  if (touched('missions')) want['AiPlayerbot.Missions.Enable'] = w.missions ? '1' : '0';
+  if (w.missions && touched('missionCount')) want['AiPlayerbot.Missions.MaxPerPlayer'] = String(w.missionCount);
+  if (touched('questSync')) want['AiPlayerbot.SyncQuestWithPlayer'] = w.questSync ? '1' : '0';
+  if (touched('guildBank')) want['AiPlayerbot.GuildBankDeposit.Enable'] = w.guildBank ? '1' : '0';
+  if (touched('scaling')) want['CoA.CreatureScaling.Enable'] = w.scaling === 'ascension' ? '1' : '0';
+  if (touched('botWeight')) want['CoaRaidDifficulty.BotMemberWeight'] = String(w.botWeight);
+  if (touched('losses')) want['HighRisk.Losses'] = w.losses ? '1' : '0';
+  if (touched('lang')) want['AiPlayerbot.BotTextLocale'] = String(w.lang);
+  if (touched('collect')) Object.assign(want, { 'CoA.UnlockAllVanity': w.collect === 'all' ? '1' : '0', 'CoA.UnlockLocalAppearanceCatalog': w.collect === 'all' ? '1' : '0', 'CoA.AutoCollectAppearances': '1', 'CoA.LearnOwnedCompanions': '1' });
+  if (touched('riding')) want['CoA.MaxRidingFromStart'] = w.riding ? '1' : '0';
+  if (touched('botColl')) want['CoA.CollectionsForBots'] = String(w.botColl);
+  if (touched('flights')) want.InstantFlightPaths = w.flights ? '1' : '0';
+  if (touched('money')) want.StartPlayerMoney = String(w.money);
+  if (touched('wear')) Object.assign(want, w.wear ? { 'DurabilityLoss.OnDeath': '10', 'DurabilityLoss.OnSpiritResurrect': '25' } : { 'DurabilityLoss.OnDeath': '0', 'DurabilityLoss.OnSpiritResurrect': '0' });
   const list = [];
   for (const [key, value] of Object.entries(want)) {
     const setting = conf.settings.find(item => item.key === key);
