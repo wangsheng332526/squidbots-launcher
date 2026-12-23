@@ -40,6 +40,9 @@ const App = {
   actions: {},
   pages: {},
   render() {
+    // Whoever asks: never while the mouse is pressed (0.6.4: a load ending between the press and the release replaced the
+    // button, and the first click after the launcher opened was lost). A click's own render comes after the release.
+    if (Date.now() - pressedAt < 2000) { redrawDue = true; return; }
     if (App.state.tab === 'addons' && !isClassic()) App.state.tab = 'play';
     // Server edition: Home, Realms, Modules on the left of the crest; Verification, Management and Console on its right.
     const serverTabs = [['home', 'home', t('tab.home', 'Home')], ...(App.state.realms?.available ? [['realms', 'globe', t('tab.realms', 'Realms')]] : []), ['modules', 'addons', t('tab.modules', 'Modules')]];
