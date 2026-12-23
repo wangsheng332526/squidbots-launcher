@@ -713,7 +713,10 @@ Object.assign(App.actions, {
     await realmAction(key, () => App.api.realmsDisable(key, false));
     toast(t('realms.enabledDone', '{name} is back in the realm list: start it when you want.', { name: realmTitle(key) }), 'success');
   }, button),
-  'realm-settings': button => { App.state.confRealm = button.dataset.key; App.state.pending = {}; App.state.conf = null; App.state.srvTab = 'settings'; App.go('server'); loadConf(); },
+  'realm-settings': button => {
+    if (Object.keys(App.state.pending || {}).length) { toast(t('realms.saveFirst', 'Save or discard your changes first.'), 'error'); return; }
+    App.state.confRealm = button.dataset.key; App.state.pending = {}; App.state.conf = null; App.state.srvTab = 'settings'; App.go('server'); loadConf();
+  },
   'realm-console': button => { App.state.consoleRealm = button.dataset.key; App.go('console'); },
   // The bots dashboard on this realm: started first when it is not running yet.
   'realm-dashboard': button => guard(async () => {

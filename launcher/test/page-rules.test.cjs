@@ -13,3 +13,7 @@ test('a profile never changes who can join the server', () => {
 test('Cancel cancels on the addon card', () => {
   assert.match(read('update.js'), /if \(yes\) addonDone\(\(\) => App\.api\.addonSetup\(true\)/);
 });
+
+test('the Settings button of a realm never drops unsaved changes', () => {
+  assert.match(/'realm-settings': button => \{[\s\S]*?\n  \},/.exec(read('realms.js'))[0], /pending[\s\S]*saveFirst[\s\S]*return;[\s\S]*pending = \{\}/);
+});
