@@ -245,8 +245,8 @@ Object.assign(App.actions, {
   'addon-card': async button => {
     const a = App.state.addon || {};
     if (a.state === 'noclient' && a.suggested) {
-      const yes = await confirmDialog({ title: t('addon.cardTitle', 'SquidBots addon'), body: esc(t('addon.useSuggested', 'Install it in {path} (the game used by the bots installer)?', { path: a.suggested })), confirm: t('addon.install', 'Install in my game') });
-      addonDone(() => App.api.addonSetup(yes), button);
+      const yes = await confirmDialog({ title: t('addon.cardTitle', 'SquidBots addon'), body: esc(t('addon.useSuggested', 'Install it in {path} (the game used by the bots installer)?', { path: a.suggested })) + `<br><button class="link-button" data-action="addon-change">${esc(t('addon.otherFolder', 'Choose another folder'))}</button>`, confirm: t('addon.install', 'Install in my game') });
+      if (yes) addonDone(() => App.api.addonSetup(true), button);
     } else if (a.state === 'noclient') addonDone(() => App.api.addonSetup(false), button);
     else if (a.realmlist && (a.realmlist.state !== 'ok' || a.realmlist.viaNetwork)) showAddon();
     else if (a.state === 'outdated' || a.state === 'missing') addonDone(() => App.api.addonInstall(), button);
